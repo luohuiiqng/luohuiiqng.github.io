@@ -1,0 +1,120 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 1440 900" width="1440" height="900" role="img" aria-labelledby="atitle adesc" font-family="'PingFang SC','Microsoft YaHei','Noto Sans CJK SC',sans-serif">
+<title id="atitle">本地博客管理 · 图文编辑器（设计稿）</title>
+<desc id="adesc">正文已插入一张湖景图。右侧可以编辑替代文字、设为封面、替换图片或移除当前引用。</desc>
+<defs><g id="scenery">  <defs>
+    <linearGradient id="sky" x2="0" y2="1">
+      <stop stop-color="#a7d9cf"/><stop offset=".7" stop-color="#f7edcd"/><stop offset="1" stop-color="#fed39d"/>
+    </linearGradient>
+    <linearGradient id="lake" x2=".3" y2="1">
+      <stop stop-color="#f9e8bf"/><stop offset=".32" stop-color="#9ecab8"/><stop offset="1" stop-color="#287f76"/>
+    </linearGradient>
+    <g id="pine"><path d="M0 0L-6 29L-2 25L-12 51L-6 47L-17 71L-8 67L-21 89L-2 85V102H2V84L19 91L9 66L15 72L6 45L10 51L3 26L6 31Z"/></g>
+    <g id="grove"><use href="#pine"/><use href="#pine" transform="translate(24 26) scale(.8)"/><use href="#pine" transform="translate(52 -14) scale(1.2)"/><use href="#pine" transform="translate(82 12) scale(.9)"/></g>
+  </defs>
+  <rect width="600" height="360" fill="url(#sky)"/>
+  <circle cx="405" cy="169" r="65" fill="#f18b5a"/>
+  <path fill="#fff6da" opacity=".8" d="M78 135Q110 125 147 125Q169 104 218 121Q250 118 276 135ZM350 191Q412 183 438 185Q469 169 511 180L600 187V193Z"/>
+  <path d="M0 250L74 210L108 225L175 184L220 223L263 205L319 252L368 227L448 273L543 225L600 236V367H0Z" fill="#a2bdb0"/>
+  <path d="M0 289L46 270L125 282L164 252L200 263L244 226L321 288L355 284L410 252L428 256L504 200L532 217L600 158V370H0Z" fill="#6fa599"/>
+  <path d="M0 213Q70 240 140 283T330 342L0 365Z" fill="#41867a"/>
+  <path d="M216 354Q330 331 390 302T487 272L600 223V364Z" fill="#33786b"/>
+  <path fill="#205d53" d="M0 268L81 310L142 321L194 348L0 371ZM600 262Q554 282 512 321L404 350L600 367Z"/>
+  <rect width="600" y="348" height="252" fill="url(#lake)"/>
+  <g stroke="#fff3ce" stroke-width="4" stroke-linecap="round" opacity=".75">
+    <path d="M180 362H425M351 370H476M251 381H370 M385 381H454M300 396H442 M399 406H485M354 420H432M400 434H460M380 453H412M358 474H446M402 487H418M390 512H440"/>
+  </g>
+  <g stroke="#2f8278" stroke-width="3" opacity=".5"><path d="M0 365H114M54 377H194M493 374H600M128 400H264M530 417H600M107 426H170M456 465H518M172 483H296M255 491H348"/></g>
+  <path d="M155 103Q170 103 178 113Q183 100 196 96M215 85Q222 84 230 91Q235 82 244 82M108 160Q118 159 123 165Q127 156 137 155" stroke="#235a53" stroke-width="4" fill="none" stroke-linecap="round"/>
+  <g transform="translate(316 438)">
+    <path d="M0 -106V4" stroke="#164e47" stroke-width="3"/>
+    <path d="M-4 -97Q-20 -44 -54 -6L-4 -12Z" fill="#fff9df"/>
+    <path d="M4 -70L9 -11L41 -6Q32 -42 4 -70" fill="#cf633d"/>
+    <path d="M-67 -1Q-11 5 56 -5L42 9H-48Z" fill="#163f3b"/>
+    <path d="M-26 14L26 14M-10 20L17 20" stroke="#f8efd2" stroke-width="3"/>
+  </g>
+  <g fill="#18564e">
+    <use href="#grove" transform="translate(-12 226) scale(1.13)"/><use href="#grove" transform="translate(93 281) scale(.7)"/>
+    <use href="#grove" transform="translate(511 255) scale(.92)"/><use href="#grove" transform="translate(454 305) scale(.48)"/>
+    <path d="M0 303Q76 330 125 334L225 351H0ZM408 351Q480 324 600 320V351Z"/>
+  </g>
+  <g fill="#0c453f">
+    <use href="#grove" transform="translate(-15 313) scale(2.1)"/><use href="#grove" transform="translate(176 463) scale(1.12)"/>
+    <use href="#grove" transform="translate(492 427) scale(1.4)"/>
+    <path d="M0 428Q153 492 257 541Q374 586 600 494V600H0Z"/>
+  </g>
+  <path fill="#082f31" d="M0 487Q280 615 411 569T600 513V600H0Z"/></g></defs>
+<rect x="0" y="0" width="1440" height="900" rx="0" fill="#F6F8F6" stroke="none" stroke-width="1"/>
+<rect x="0" y="0" width="1440" height="76" rx="0" fill="#FFFFFF" stroke="none" stroke-width="1"/>
+<path d="M0 75L1440 75" stroke="#DAE4DF" stroke-width="1"/>
+<g transform="translate(26.5 27.5) scale(0.875)" fill="none" stroke="#526660" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5m6-6-6 6 6 6"/></g>
+<text x="59" y="44" font-size="16" fill="#526660" font-weight="500">文章管理</text>
+<path d="M151 26L151 50" stroke="#DAE4DF" stroke-width="1"/>
+<text x="175" y="44" font-size="16" fill="#1E302E" font-weight="600">湖边的最后一片白帆</text>
+<rect x="348" y="24" width="93" height="28" rx="14" fill="#EDF0F5" stroke="none" stroke-width="1"/><circle cx="362" cy="38" r="3.4" fill="#495A70"/><text x="372" y="43" font-size="14" fill="#495A70" font-weight="500">本地草稿</text>
+<g transform="translate(837.5 28.5) scale(0.792)" fill="none" stroke="#086B58" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M8 12l3 3 5-6"/></g>
+<text x="865" y="43" font-size="14" fill="#526660">已保存到本机</text>
+<rect x="989" y="18" width="106" height="40" rx="8" fill="#FFFFFF" stroke="#DAE4DF" stroke-width="1"/><text x="1042" y="43" font-size="15" fill="#1E302E" font-weight="600" text-anchor="middle">保存草稿</text>
+<rect x="1107" y="18" width="128" height="40" rx="8" fill="#FFFFFF" stroke="#DAE4DF" stroke-width="1"/><g transform="translate(1126 29) scale(0.750)" fill="none" stroke="#1E302E" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12Q12-3 22 12Q12 27 2 12Z"/><circle cx="12" cy="12" r="3"/></g><text x="1183" y="43" font-size="15" fill="#1E302E" font-weight="600" text-anchor="middle">整页预览</text>
+<rect x="1247" y="18" width="164" height="40" rx="8" fill="#086B58" stroke="none" stroke-width="1"/><g transform="translate(1276.5 29) scale(0.750)" fill="none" stroke="#FFFFFF" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14m-6-6 6 6-6 6"/></g><text x="1341" y="43" font-size="15" fill="#FFFFFF" font-weight="600" text-anchor="middle">检查并发布</text>
+<rect x="30" y="100" width="986" height="771" rx="14" fill="#FFFFFF" stroke="#DAE4DF" stroke-width="1"/>
+<rect x="1040" y="100" width="370" height="771" rx="14" fill="#FFFFFF" stroke="#DAE4DF" stroke-width="1"/>
+<path d="M30 164L1016 164" stroke="#DAE4DF" stroke-width="1"/>
+<text x="62" y="139" font-size="16" fill="#086B58" font-weight="600">图文编辑</text>
+<path d="M62 162L127 162" stroke="#086B58" stroke-width="3"/>
+<text x="159" y="139" font-size="16" fill="#526660">Markdown</text>
+<path d="M285 118L285 147" stroke="#DAE4DF" stroke-width="1"/>
+<g transform="translate(311.5 122.5) scale(0.792)" fill="none" stroke="#526660" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9h11a6 6 0 0 1 0 12M8 4 3 9l5 5"/></g>
+<g transform="translate(354.5 122.5) scale(0.792)" fill="none" stroke="#526660" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M21 9H10a6 6 0 0 0 0 12M16 4l5 5-5 5"/></g>
+<path d="M395 119L395 146" stroke="#DAE4DF" stroke-width="1"/>
+<text x="426" y="138" font-size="17" fill="#1E302E" font-weight="600">H₂</text>
+<text x="475" y="138" font-size="18" fill="#1E302E" font-weight="700">B</text>
+<text x="518" y="138" font-size="18" fill="#1E302E" font-weight="600" font-family="'Songti SC','STSong','SimSun','Noto Serif CJK SC',serif">I</text>
+<g transform="translate(557 122) scale(0.833)" fill="none" stroke="#526660" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M8 6h13M8 12h13M8 18h13M3 6h.5M3 12h.5M3 18h.5"/></g>
+<g transform="translate(605 122) scale(0.833)" fill="none" stroke="#526660" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M10 7l2-2a5 5 0 0 1 7 7l-2 2M14 17l-2 2a5 5 0 0 1-7-7l2-2M8 16l8-8"/></g>
+<g transform="translate(653 122) scale(0.833)" fill="none" stroke="#526660" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M6 7l-5 5 5 5M18 7l5 5-5 5M14 4l-4 16"/></g>
+<rect x="708" y="114" width="120" height="36" rx="8" fill="#E2F2EB" stroke="none" stroke-width="1"/><g transform="translate(723 123) scale(0.750)" fill="none" stroke="#086B58" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"/><circle cx="8" cy="9" r="1.5"/><path d="M2 17l6-4 4 3 5-6 5 5"/></g><text x="780" y="137" font-size="15" fill="#086B58" font-weight="600" text-anchor="middle">插入图片</text>
+<g transform="translate(967.5 121.5) scale(0.875)" fill="none" stroke="#526660" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M15 4v16"/></g>
+<text x="147" y="239" font-size="34" fill="#1E302E" font-weight="700">湖边的最后一片白帆</text>
+<text x="147" y="290" font-size="18" fill="#1E302E">太阳落到山脊上的时候，小船才从松林后面驶出来。</text>
+<text x="147" y="324" font-size="18" fill="#1E302E">风很轻，水面的倒影只在船尾断开了一小截。</text>
+<rect x="144" y="354" width="758" height="391" rx="11" fill="#FFFFFF" stroke="#086B58" stroke-width="2"/>
+<clipPath id="art-box"><rect x="149" y="359" width="748" height="381" rx="7"/></clipPath><g clip-path="url(#art-box)"><svg x="149" y="359" width="748" height="381" viewBox="0 0 600 600" preserveAspectRatio="xMidYMid slice"><use href="#scenery" xlink:href="#scenery"/></svg></g>
+<rect x="159" y="694" width="126" height="34" rx="7" fill="#143A33" stroke="none" stroke-width="1"/>
+<g transform="translate(169.5 702.5) scale(0.708)" fill="none" stroke="#FFFFFF" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"/><circle cx="8" cy="9" r="1.5"/><path d="M2 17l6-4 4 3 5-6 5 5"/></g>
+<text x="194" y="716" font-size="14" fill="#FFFFFF" font-weight="500">正文图片  1</text>
+<text x="147" y="793" font-size="18" fill="#1E302E">等我收起相机，白帆已经快要和山脚的雾融在一起了。</text>
+<path d="M30 820L1016 820" stroke="#DAE4DF" stroke-width="1"/>
+<text x="58" y="852" font-size="14" fill="#62746E">正文  67 字     ·     1 张图片</text>
+<g transform="translate(742 839) scale(0.667)" fill="none" stroke="#62746E" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M7 10V7a5 5 0 0 1 10 0v3M12 14v3"/></g>
+<text x="768" y="852" font-size="14" fill="#62746E">保存草稿不会上传图片</text>
+<text x="1068" y="139" font-size="16" fill="#526660">文章设置</text>
+<text x="1181" y="139" font-size="16" fill="#086B58" font-weight="600">本文图片</text>
+<rect x="1254" y="119" width="25" height="22" rx="6" fill="#E2F2EB" stroke="none" stroke-width="1"/>
+<text x="1266" y="135" font-size="13" fill="#086B58" font-weight="600" text-anchor="middle">1</text>
+<g transform="translate(1361.5 122.5) scale(0.792)" fill="none" stroke="#526660" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5 5l14 14M5 19 19 5"/></g>
+<path d="M1040 164L1410 164" stroke="#DAE4DF" stroke-width="1"/>
+<path d="M1181 162L1280 162" stroke="#086B58" stroke-width="3"/>
+<text x="1068" y="210" font-size="19" fill="#1E302E" font-weight="600">图片信息</text>
+<clipPath id="thumb-box"><rect x="1068" y="233" width="86" height="73" rx="7"/></clipPath><g clip-path="url(#thumb-box)"><svg x="1068" y="233" width="86" height="73" viewBox="0 0 600 600" preserveAspectRatio="xMidYMid slice"><use href="#scenery" xlink:href="#scenery"/></svg></g>
+<text x="1172" y="256" font-size="15" fill="#1E302E" font-weight="600">img-7ac293bf.webp</text>
+<text x="1172" y="284" font-size="14" fill="#62746E">1600 × 815    ·    286 KB</text>
+<text x="1068" y="349" font-size="15" fill="#1E302E" font-weight="600">替代文字</text>
+<rect x="1068" y="366" width="314" height="86" rx="8" fill="#FFFFFF" stroke="#A1B6AD" stroke-width="1"/>
+<text x="1083" y="395" font-size="15" fill="#1E302E">夕阳下的湖面和白帆</text>
+<path d="M1220 378L1220 398" stroke="#086B58" stroke-width="1.5"/>
+<rect x="1069" y="474" width="16" height="16" rx="4" fill="#FFFFFF" stroke="#84978D" stroke-width="1"/>
+<text x="1096" y="488" font-size="14" fill="#526660">这是一张装饰图</text>
+<path d="M1068 516L1382 516" stroke="#DAE4DF" stroke-width="1"/>
+<text x="1068" y="552" font-size="15" fill="#1E302E" font-weight="600">使用位置</text>
+<text x="1068" y="583" font-size="14" fill="#526660">正文 1 处</text>
+<text x="1382" y="583" font-size="14" fill="#086B58" font-weight="500" text-anchor="end">定位到正文</text>
+<text x="1068" y="619" font-size="14" fill="#526660">未设为封面</text>
+<text x="1382" y="619" font-size="14" fill="#086B58" font-weight="500" text-anchor="end">设为封面</text>
+<rect x="1068" y="649" width="150" height="40" rx="8" fill="#FFFFFF" stroke="#DAE4DF" stroke-width="1"/><g transform="translate(1098 660) scale(0.750)" fill="none" stroke="#1E302E" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"/><circle cx="8" cy="9" r="1.5"/><path d="M2 17l6-4 4 3 5-6 5 5"/></g><text x="1155" y="674" font-size="15" fill="#1E302E" font-weight="600" text-anchor="middle">替换此图</text>
+<rect x="1230" y="649" width="152" height="40" rx="8" fill="#FFFFFF" stroke="#DAE4DF" stroke-width="1"/><g transform="translate(1261 660) scale(0.750)" fill="none" stroke="#1E302E" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v16M4 12h16"/></g><text x="1318" y="674" font-size="15" fill="#1E302E" font-weight="600" text-anchor="middle">再次插入</text>
+<rect x="1068" y="720" width="314" height="78" rx="9" fill="#EDF7F3" stroke="none" stroke-width="1"/>
+<g transform="translate(1082 735) scale(0.750)" fill="none" stroke="#086B58" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M7 10V7a5 5 0 0 1 10 0v3M12 14v3"/></g>
+<text x="1110" y="749" font-size="14" fill="#086B58">这张图片只在本机保存。</text>
+<text x="1110" y="772" font-size="14" fill="#086B58">发布后会随文章一起公开。</text>
+<text x="1225" y="842" font-size="14" fill="#9F4A24" font-weight="500" text-anchor="middle">从正文移除</text>
+</svg>

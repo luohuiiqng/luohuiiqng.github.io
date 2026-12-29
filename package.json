@@ -4,6 +4,7 @@
   "type": "module",
   "version": "0.0.1",
   "scripts": {
+    "admin": "pnpm --dir admin run start",
     "dev": "astro dev",
     "start": "astro dev",
     "check": "astro check",

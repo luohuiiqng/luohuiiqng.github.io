@@ -1,0 +1,103 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 1440 900" width="1440" height="900" role="img" aria-labelledby="atitle adesc" font-family="'PingFang SC','Microsoft YaHei','Noto Sans CJK SC',sans-serif">
+<title id="atitle">本地博客管理 · 确认发布（设计稿）</title>
+<desc id="adesc">确认发布前检查两项文件，明确公开仓库、主分支和未来的文章网址。</desc>
+<defs><g id="scenery">  <defs>
+    <linearGradient id="sky" x2="0" y2="1">
+      <stop stop-color="#a7d9cf"/><stop offset=".7" stop-color="#f7edcd"/><stop offset="1" stop-color="#fed39d"/>
+    </linearGradient>
+    <linearGradient id="lake" x2=".3" y2="1">
+      <stop stop-color="#f9e8bf"/><stop offset=".32" stop-color="#9ecab8"/><stop offset="1" stop-color="#287f76"/>
+    </linearGradient>
+    <g id="pine"><path d="M0 0L-6 29L-2 25L-12 51L-6 47L-17 71L-8 67L-21 89L-2 85V102H2V84L19 91L9 66L15 72L6 45L10 51L3 26L6 31Z"/></g>
+    <g id="grove"><use href="#pine"/><use href="#pine" transform="translate(24 26) scale(.8)"/><use href="#pine" transform="translate(52 -14) scale(1.2)"/><use href="#pine" transform="translate(82 12) scale(.9)"/></g>
+  </defs>
+  <rect width="600" height="360" fill="url(#sky)"/>
+  <circle cx="405" cy="169" r="65" fill="#f18b5a"/>
+  <path fill="#fff6da" opacity=".8" d="M78 135Q110 125 147 125Q169 104 218 121Q250 118 276 135ZM350 191Q412 183 438 185Q469 169 511 180L600 187V193Z"/>
+  <path d="M0 250L74 210L108 225L175 184L220 223L263 205L319 252L368 227L448 273L543 225L600 236V367H0Z" fill="#a2bdb0"/>
+  <path d="M0 289L46 270L125 282L164 252L200 263L244 226L321 288L355 284L410 252L428 256L504 200L532 217L600 158V370H0Z" fill="#6fa599"/>
+  <path d="M0 213Q70 240 140 283T330 342L0 365Z" fill="#41867a"/>
+  <path d="M216 354Q330 331 390 302T487 272L600 223V364Z" fill="#33786b"/>
+  <path fill="#205d53" d="M0 268L81 310L142 321L194 348L0 371ZM600 262Q554 282 512 321L404 350L600 367Z"/>
+  <rect width="600" y="348" height="252" fill="url(#lake)"/>
+  <g stroke="#fff3ce" stroke-width="4" stroke-linecap="round" opacity=".75">
+    <path d="M180 362H425M351 370H476M251 381H370 M385 381H454M300 396H442 M399 406H485M354 420H432M400 434H460M380 453H412M358 474H446M402 487H418M390 512H440"/>
+  </g>
+  <g stroke="#2f8278" stroke-width="3" opacity=".5"><path d="M0 365H114M54 377H194M493 374H600M128 400H264M530 417H600M107 426H170M456 465H518M172 483H296M255 491H348"/></g>
+  <path d="M155 103Q170 103 178 113Q183 100 196 96M215 85Q222 84 230 91Q235 82 244 82M108 160Q118 159 123 165Q127 156 137 155" stroke="#235a53" stroke-width="4" fill="none" stroke-linecap="round"/>
+  <g transform="translate(316 438)">
+    <path d="M0 -106V4" stroke="#164e47" stroke-width="3"/>
+    <path d="M-4 -97Q-20 -44 -54 -6L-4 -12Z" fill="#fff9df"/>
+    <path d="M4 -70L9 -11L41 -6Q32 -42 4 -70" fill="#cf633d"/>
+    <path d="M-67 -1Q-11 5 56 -5L42 9H-48Z" fill="#163f3b"/>
+    <path d="M-26 14L26 14M-10 20L17 20" stroke="#f8efd2" stroke-width="3"/>
+  </g>
+  <g fill="#18564e">
+    <use href="#grove" transform="translate(-12 226) scale(1.13)"/><use href="#grove" transform="translate(93 281) scale(.7)"/>
+    <use href="#grove" transform="translate(511 255) scale(.92)"/><use href="#grove" transform="translate(454 305) scale(.48)"/>
+    <path d="M0 303Q76 330 125 334L225 351H0ZM408 351Q480 324 600 320V351Z"/>
+  </g>
+  <g fill="#0c453f">
+    <use href="#grove" transform="translate(-15 313) scale(2.1)"/><use href="#grove" transform="translate(176 463) scale(1.12)"/>
+    <use href="#grove" transform="translate(492 427) scale(1.4)"/>
+    <path d="M0 428Q153 492 257 541Q374 586 600 494V600H0Z"/>
+  </g>
+  <path fill="#082f31" d="M0 487Q280 615 411 569T600 513V600H0Z"/></g></defs>
+<rect x="0" y="0" width="1440" height="900" rx="0" fill="#F6F8F6" stroke="none" stroke-width="1"/>
+<rect x="0" y="0" width="1440" height="76" rx="0" fill="#FFFFFF" stroke="none" stroke-width="1"/>
+<path d="M0 75L1440 75" stroke="#DAE4DF" stroke-width="1"/>
+<g transform="translate(29.5 27.5) scale(0.875)" fill="none" stroke="#526660" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5m6-6-6 6 6 6"/></g>
+<text x="61" y="44" font-size="16" fill="#526660" font-weight="500">返回编辑</text>
+<path d="M154 26L154 50" stroke="#DAE4DF" stroke-width="1"/>
+<text x="178" y="44" font-size="16" fill="#1E302E" font-weight="600">发布前检查</text>
+<rect x="1287" y="24" width="93" height="28" rx="14" fill="#EDF0F5" stroke="none" stroke-width="1"/><circle cx="1301" cy="38" r="3.4" fill="#495A70"/><text x="1311" y="43" font-size="14" fill="#495A70" font-weight="500">尚未推送</text>
+<text x="111" y="149" font-size="32" fill="#1E302E" font-weight="700">确认发布内容</text>
+<text x="111" y="188" font-size="16" fill="#526660">只发布这篇文章和它引用的新图片。其他草稿、未用图片和网站设置留在本机。</text>
+<rect x="110" y="225" width="765" height="407" rx="14" fill="#FFFFFF" stroke="#DAE4DF" stroke-width="1"/>
+<text x="142" y="279" font-size="22" fill="#1E302E" font-weight="600">湖边的最后一片白帆</text>
+<rect x="367" y="256" width="79" height="28" rx="14" fill="#E2F2EB" stroke="none" stroke-width="1"/><circle cx="381" cy="270" r="3.4" fill="#086B58"/><text x="391" y="275" font-size="14" fill="#086B58" font-weight="500">新文章</text>
+<text x="142" y="319" font-size="15" fill="#526660">生活随笔    /    散步、黄昏</text>
+<text x="840" y="319" font-size="15" fill="#526660" text-anchor="end">首次发布    2026-12-29</text>
+<path d="M142 346L842 346" stroke="#DAE4DF" stroke-width="1"/>
+<text x="142" y="387" font-size="17" fill="#1E302E" font-weight="600">将公开的文件</text>
+<text x="842" y="387" font-size="15" fill="#526660" text-anchor="end">2 个文件    ·    287 KB</text>
+<rect x="142" y="412" width="66" height="51" rx="7" fill="#EFF4F1" stroke="none" stroke-width="1"/>
+<g transform="translate(164 426) scale(0.917)" fill="none" stroke="#526660" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></g>
+<text x="226" y="432" font-size="16" fill="#1E302E" font-weight="600">index.md</text>
+<text x="226" y="455" font-size="14" fill="#62746E">文章与发布信息</text>
+<text x="758" y="444" font-size="14" fill="#62746E" text-anchor="end">1 KB</text>
+<text x="841" y="444" font-size="14" fill="#086B58" font-weight="500" text-anchor="end">看差异</text>
+<path d="M142 480L842 480" stroke="#DAE4DF" stroke-width="1"/>
+<clipPath id="art-box"><rect x="142" y="497" width="66" height="51" rx="7"/></clipPath><g clip-path="url(#art-box)"><svg x="142" y="497" width="66" height="51" viewBox="0 0 600 600" preserveAspectRatio="xMidYMid slice"><use href="#scenery" xlink:href="#scenery"/></svg></g>
+<text x="226" y="517" font-size="16" fill="#1E302E" font-weight="600">images/img-7ac293bf.webp</text>
+<text x="226" y="540" font-size="14" fill="#62746E">正文引用 1 次    ·    无封面</text>
+<text x="758" y="529" font-size="14" fill="#62746E" text-anchor="end">286 KB</text>
+<text x="841" y="529" font-size="14" fill="#086B58" font-weight="500" text-anchor="end">看大图</text>
+<path d="M142 565L842 565" stroke="#DAE4DF" stroke-width="1"/>
+<text x="142" y="603" font-size="14" fill="#62746E">文章目录</text>
+<text x="235" y="603" font-size="14" fill="#526660" font-family="'SFMono-Regular',Menlo,monospace">src/content/posts/lake-notes/</text>
+<rect x="110" y="657" width="765" height="131" rx="14" fill="#FFFFFF" stroke="#DAE4DF" stroke-width="1"/>
+<text x="142" y="701" font-size="17" fill="#1E302E" font-weight="600">发布到</text>
+<text x="227" y="701" font-size="15" fill="#526660" font-weight="500">luohuiiqng/luohuiiqng.github.io</text>
+<rect x="506" y="679" width="59" height="28" rx="7" fill="#EFF4F1" stroke="none" stroke-width="1"/>
+<text x="535" y="698" font-size="14" fill="#526660" font-weight="500" text-anchor="middle" font-family="'SFMono-Regular',Menlo,monospace">main</text>
+<text x="142" y="746" font-size="15" fill="#526660">文章网址</text>
+<text x="228" y="746" font-size="16" fill="#086B58" font-weight="500">https://luohuiiqng.github.io/posts/lake-notes/</text>
+<g transform="translate(825 731) scale(0.750)" fill="none" stroke="#086B58" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M4 15H3V3H15V5"/></g>
+<rect x="902" y="225" width="427" height="563" rx="14" fill="#FFFFFF" stroke="#DAE4DF" stroke-width="1"/>
+<text x="934" y="277" font-size="20" fill="#1E302E" font-weight="600">本地检查通过</text>
+<path d="M934 304L1297 304" stroke="#DAE4DF" stroke-width="1"/>
+<g transform="translate(934 335) scale(0.833)" fill="none" stroke="#086B58" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M8 12l3 3 5-6"/></g><text x="966" y="350" font-size="15" fill="#526660">标题、网址和发布日期有效</text>
+<g transform="translate(934 381) scale(0.833)" fill="none" stroke="#086B58" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M8 12l3 3 5-6"/></g><text x="966" y="396" font-size="15" fill="#526660">1 张图片可加载，引用完整</text>
+<g transform="translate(934 427) scale(0.833)" fill="none" stroke="#086B58" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M8 12l3 3 5-6"/></g><text x="966" y="442" font-size="15" fill="#526660">站点构建和文章预览通过</text>
+<g transform="translate(934 473) scale(0.833)" fill="none" stroke="#086B58" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M8 12l3 3 5-6"/></g><text x="966" y="488" font-size="15" fill="#526660">目标分支与文件版本已核对</text>
+<rect x="933" y="526" width="365" height="103" rx="9" fill="#FFF4E8" stroke="none" stroke-width="1"/>
+<g transform="translate(947 541) scale(0.750)" fill="none" stroke="#9F4A24" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v6M12 16v.4"/></g>
+<text x="975" y="555" font-size="14" fill="#9F4A24">仓库是公开的。推送后即可查看原文和</text>
+<text x="975" y="578" font-size="14" fill="#9F4A24">图片，即使网页仍在部署中。请再检查</text>
+<text x="975" y="601" font-size="14" fill="#9F4A24">图片中是否含有私人信息。</text>
+<rect x="934" y="662" width="364" height="46" rx="8" fill="#086B58" stroke="none" stroke-width="1"/><g transform="translate(1071 676) scale(0.750)" fill="none" stroke="#FFFFFF" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14m-6-6 6 6-6 6"/></g><text x="1128" y="690" font-size="15" fill="#FFFFFF" font-weight="600" text-anchor="middle">确认发布</text>
+<rect x="934" y="721" width="364" height="42" rx="8" fill="#FFFFFF" stroke="#DAE4DF" stroke-width="1"/><text x="1116" y="747" font-size="15" fill="#1E302E" font-weight="600" text-anchor="middle">返回编辑</text>
+<g transform="translate(117.5 827.5) scale(0.708)" fill="none" stroke="#62746E" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M7 10V7a5 5 0 0 1 10 0v3M12 14v3"/></g>
+<text x="147" y="841" font-size="14" fill="#526660">确认后才写入仓库。推送、部署和线上核验的进度可在「发布记录」查看。</text>
+</svg>

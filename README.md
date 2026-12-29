@@ -27,6 +27,12 @@ pnpm build
 pnpm preview
 ```
 
+### 本地可视化管理
+
+首次使用先在项目根目录运行 `pnpm --dir admin install --frozen-lockfile`。以后运行 `pnpm admin`，打开[本机后台](http://127.0.0.1:4310/)。博客和后台使用不同端口，写作时只需启动后台。
+
+新建文章后可以拖放图片、粘贴截图，用 `⌘S` 保存，或等待约一秒自动保存。整页预览和发布前检查均使用临时副本。确认发布才写入博客并推送到 GitHub。换机前请在更多菜单中导出草稿和图片。
+
 ## 常用入口
 
 | 任务 | 入口 |
@@ -35,6 +41,7 @@ pnpm preview
 | 修改关于页 | [关于页原文](src/content/spec/about.md) |
 | 新建文章 | `pnpm new-post my-first-post` 在 [文章目录](src/content/posts/) 生成草稿，详见[写作指南](docs/publishing.md) |
 | 查看首页布局、阅读体验和移动端要求 | [页面与交互设计](docs/design.md) |
+| 在本机写作、预览和发布 | [后台使用指南](docs/admin/README.md) · [正文插图与封面](docs/admin/images.md) · [发布与恢复](docs/admin/architecture.md) |
 | 配置部署与检查链接 | [技术设计与验收](docs/architecture.md) · [GitHub Actions 工作流](.github/workflows/pages.yml) |
 
 ## 发布更新

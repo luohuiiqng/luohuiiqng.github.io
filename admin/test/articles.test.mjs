@@ -1,0 +1,211 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import { execFileSync } from 'node:child_process'
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { dirname, join } from 'node:path'
+import sharp from 'sharp'
+import { createArticleService } from '../server/articles.mjs'
+
+const posts = 'src/content/posts/'
+const old = posts + 'old.md'
+const markdown =
+  '---\ntitle: 旧标题\npublished: 2020-01-01\ntags: [one, two]\n' +
+  "custom: 'untouched' # keep\ndraft: false # live\n---\n\n原文。\n"
+const sample = (width = 60, alpha = false) =>
+  sharp({
+    create: { width, height: 20, channels: alpha ? 4 : 3, background: '#22885588' },
+  })
+    .png()
+    .withMetadata({ orientation: 1 })
+    .toBuffer()
+
+function fixture(t) {
+  const dir = mkdtempSync(join(tmpdir(), 'admin articles '))
+  t.after(() => rmSync(dir, { recursive: true, force: true }))
+  const root = join(dir, 'repo')
+  const stateDir = join(dir, 'private')
+  mkdirSync(join(root, posts), { recursive: true })
+  const git = (...args) => execFileSync('git', args, { cwd: root, encoding: 'utf8' }).trim()
+  git('init', '-q', '-b', 'main')
+  git('config', 'user.name', 'Author')
+  git('config', 'user.email', 'testing@example.invalid')
+  git('config', 'commit.gpgSign', 'false')
+  function commit(files) {
+    for (const [path, bytes] of Object.entries(files)) {
+      mkdirSync(dirname(join(root, path)), { recursive: true })
+      writeFileSync(join(root, path), bytes)
+    }
+    git('add', '--', ...Object.keys(files))
+    git('commit', '-qm', 'fixture', '--', ...Object.keys(files))
+    return git('rev-parse', 'HEAD')
+  }
+  commit({ [old]: markdown, '.gitignore': '/' + posts + 'private.md\n' })
+  writeFileSync(join(root, posts + 'private.md'), markdown.replace('draft: false', 'draft: true'))
+  const open = () => createArticleService({ root, stateDir })
+  return { root, stateDir, git, commit, open, service: open() }
+}
+
+test('isolated drafts survive restart, reject stale saves and preserve ignored source files', async (t) => {
+  const { open, service, root, git } = fixture(t)
+  const [post, source] = await service.list()
+  assert.equal(post.status, 'published')
+  assert.equal(source.status, 'source')
+  await assert.rejects(service.save(source), /导入/)
+  const draft = await service.importSource(source.id)
+  assert.equal(draft.slug, '')
+  assert.equal(draft.path, '')
+  const saved = await service.save({ ...draft, body: '文字\n\n$$x^2$$\n\n:::note\nabc\n:::' })
+  assert.equal((await open().get(saved.id)).body, saved.body)
+  await assert.rejects(service.save(draft), { status: 409 })
+  const exported = await service.exportFiles(saved.id, 1, { ...draft, body: '未保存' })
+  assert.match(exported['index.md'].toString(), /draft: true.*未保存/s)
+  const trashed = await service.trash(saved.id, saved.version)
+  assert.equal(trashed.trashed, true)
+  await assert.rejects(service.plan(saved.id, trashed.version, 'publish'), /不允许/)
+  assert.equal((await open().restore(saved.id, trashed.version)).body, saved.body)
+  assert.equal(git('status', '--porcelain'), '')
+  assert.match(readFileSync(join(root, source.path), 'utf8'), /原文。/)
+})
+
+test('preview without a slug or current date is private; publishing rejects unsafe or colliding destinations', async (t) => {
+  const { service, git, root } = fixture(t)
+  let post = await service.create()
+  post = await service.save({ ...post, title: '草稿', published: '2999-01-01' })
+  const preview = await service.plan(post.id, post.version, 'preview')
+  assert.match(preview.route, /^\/posts\/local-draft-/)
+  assert.match(Object.values(preview.files)[0].toString(), /draft: false/)
+  assert.doesNotMatch(Object.values(preview.files)[0].toString(), /2999/)
+  await assert.rejects(service.plan(post.id, post.version, 'publish'), /北京时间/)
+  symlinkSync(tmpdir(), join(root, posts + 'symlink'))
+  for (const slug of ['old', 'private', 'index', 'symlink', '../outside', 'a/b', '']) {
+    post = await service.save({ ...post, slug, published: '2020-02-29' })
+    await assert.rejects(service.plan(post.id, post.version, 'publish'), /网址|符号链接/)
+  }
+  assert.equal(git('status', '--porcelain', '--untracked-files=no'), '')
+})
+
+test('only referenced images publish, relative paths and source survive switching layouts', async (t) => {
+  const { service, open, commit } = fixture(t)
+  const [original] = await service.list()
+  const fresh = await service.create()
+  const bytes = await sample(3000)
+  const photo = await service.upload(fresh.id, bytes, false)
+  const unused = await service.upload(fresh.id, bytes, true)
+  assert.equal(unused.width, 3000)
+  assert.equal(photo.width, 2560)
+  assert.match(photo.path, /^images\/img-[a-f0-9]+\.webp$/)
+  const result = await service.asset(fresh.id, photo.name)
+  assert.equal((await sharp(result).metadata()).exif, undefined)
+  const copy = await service.copyImage(original.id, fresh.id, photo.name)
+  assert.notEqual(copy.name, photo.name)
+  assert.equal(copy.path, 'old/images/' + copy.name)
+  assert.deepEqual(await service.copyImage(original.id, original.id, copy.name), copy)
+  const body =
+    `![图](./${photo.path})\n\n![另一处][x]\n\n[x]: ./${photo.path}\n\n` +
+    `\x60![代码](./${unused.path})\x60\n\n~~~\n![](./missing.png)\n~~~`
+  const first = await service.save({ ...fresh, slug: 'new', title: '春', image: photo.path, body })
+  assert.equal(first.images.find((i) => i.name === photo.name).count, 2)
+  await assert.rejects(service.deleteImage(first.id, photo.name), /正文或封面/)
+  const plan = await service.plan(first.id, first.version, 'publish')
+  assert.deepEqual(Object.keys(plan.files), [posts + 'new/index.md', posts + 'new/' + photo.path])
+  await open().deleteImage(first.id, unused.name)
+  await assert.rejects(service.asset(first.id, unused.name))
+  const sha = commit(plan.files)
+  await service.onCommitted(first.id, first.version, 'publish', sha)
+  await service.onCommitted(first.id, first.version, 'publish', sha)
+  assert.equal((await open().list()).filter((a) => a.slug === 'new').length, 1)
+  const published = await service.get(first.id)
+  assert.equal(published.images[0].local, false)
+  await assert.rejects(service.deleteImage(published.id, photo.name), /已发布/)
+  const changed = await service.save({ ...original, title: '旧文修订', body: '![旧文](./' + copy.path + ')' })
+  const update = await service.plan(original.id, changed.version, 'update')
+  assert.deepEqual(Object.keys(update.files), [old, posts + copy.path])
+  assert.match(update.files[old].toString(), /tags: \[one, two\]\ncustom: 'untouched' # keep/)
+  const reverted = await service.discard(original.id, changed.version)
+  assert.equal(reverted.body, '原文。\n')
+  const trash = (await service.list()).find((a) => a.trashed)
+  assert.equal(trash.images[0].count, 1)
+  assert.match(trash.body, /\.\/images\/img-/)
+})
+
+test('withdrawal changes only the public draft flag; newer private revisions survive commits', async (t) => {
+  const { commit, service, open } = fixture(t)
+  const [original] = await service.list()
+  const saved = await service.save({ ...original, title: '未公开', body: '请勿上传' })
+  const release = await service.plan(saved.id, saved.version, 'withdraw')
+  assert.equal(release.files[old].toString(), markdown.replace('draft: false', 'draft: true'))
+  const sha = commit(release.files)
+  await service.onCommitted(saved.id, saved.version, 'withdraw', sha)
+  const local = await open().get(saved.id)
+  assert.equal(local.status, 'withdrawn')
+  assert.equal(local.modified, true)
+  assert.equal(local.body, '请勿上传')
+  const update = await service.plan(saved.id, local.version, 'publish')
+  const later = await service.save({ ...local, body: '又改了一次' })
+  await service.onCommitted(saved.id, local.version, 'publish', commit(update.files))
+  assert.equal((await open().get(saved.id)).body, later.body)
+  assert.equal((await service.baseline(saved.id)).body, '请勿上传')
+  commit({ [old]: markdown.replace('原文', '外部修改') })
+  assert.equal((await service.get(saved.id)).conflict, true)
+  await assert.rejects(service.plan(saved.id, later.version, 'update'), { status: 409 })
+})
+
+test('invalid uploads, escaping image paths, missing files and symlinks do not pass review', async (t) => {
+  const { service, stateDir } = fixture(t)
+  const fresh = await service.create()
+  const png = await service.upload(fresh.id, await sample(70, true), false)
+  assert.match(png.name, /\.png$/)
+  await assert.rejects(service.upload(fresh.id, Buffer.from('<svg/>'), false), /静态/)
+  await assert.rejects(service.upload(fresh.id, Buffer.alloc(20 * 1024 ** 2 + 1), false), /20 MiB/)
+  await assert.rejects(service.asset(fresh.id, '../articles/' + fresh.id + '.json'))
+  let post = { ...fresh, title: '检查', slug: 'check' }
+  for (const path of [
+    'images/missing.webp',
+    '../file.png',
+    '%2e%2e/file.png',
+    'file:///Users/me/image.png',
+  ]) {
+    post = await service.save({ ...post, body: '文字\n\n![图片](' + path + ')' })
+    await assert.rejects(service.plan(post.id, post.version, 'publish'), /第 3 行/)
+  }
+  const target = join(stateDir, 'assets', fresh.id, png.name)
+  rmSync(target)
+  symlinkSync(join(stateDir, 'articles', fresh.id + '.json'), target)
+  await assert.rejects(service.asset(fresh.id, png.name), /符号链接/)
+})
+
+test('import remaps only actual image references; code samples and YAML comments survive', async (t) => {
+  const { root, service } = fixture(t)
+  const path = join(root, posts + 'private.md')
+  const raw =
+    markdown.replace('draft: false', 'image: scenery.png\ndraft: true') +
+    '\n![A](./scenery.png)\n\n![B][cite]\n\n[cite]: ./scenery.png\n\n' +
+    '\x60![code](./scenery.png)\x60\n\n~~~md\n![also code](./scenery.png)\n~~~\n'
+  writeFileSync(path, raw)
+  writeFileSync(join(root, posts + 'scenery.png'), await sample())
+  const source = (await service.list()).find((a) => a.status === 'source')
+  const copy = await service.importSource(source.id)
+  assert.equal(copy.images.length, 1)
+  assert.equal(copy.images[0].count, 2)
+  assert.equal(copy.image, copy.images[0].path)
+  assert.match(copy.body, /\x60!\[code\]\(\.\/scenery\.png\)\x60/)
+  assert.match(copy.body, /!\[also code\]\(\.\/scenery\.png\)/)
+  const saved = await service.save({ ...copy, slug: 'seaside' })
+  const plan = await service.plan(saved.id, saved.version, 'publish')
+  assert.match(plan.files[posts + 'seaside/index.md'].toString(), /custom: 'untouched' # keep/)
+  assert.equal(readFileSync(path, 'utf8'), raw)
+})
+
+test('edits to tracked pictures cannot silently change the review', async (t) => {
+  const { root, service, commit } = fixture(t)
+  const path = posts + 'cover.png'
+  commit({
+    [old]: markdown.replace('draft: false', 'image: cover.png\ndraft: false'),
+    [path]: await sample(),
+  })
+  const article = (await service.list()).find((a) => a.slug === 'old')
+  assert.equal(article.images[0].local, false)
+  writeFileSync(join(root, path), await sample(90))
+  await assert.rejects(service.plan(article.id, article.version, 'update'), /同名文件不同/)
+})

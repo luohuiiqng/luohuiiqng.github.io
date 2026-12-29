@@ -1,0 +1,157 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 1440 900" width="1440" height="900" role="img" aria-labelledby="atitle adesc" font-family="'PingFang SC','Microsoft YaHei','Noto Sans CJK SC',sans-serif">
+<title id="atitle">本地博客管理 · 文章管理（设计稿）</title>
+<desc id="adesc">左侧为栏目。右侧示例展示三篇已上线文章及一篇本地草稿，其中一篇已上线文章另有本地修改。</desc>
+<defs><g id="scenery">  <defs>
+    <linearGradient id="sky" x2="0" y2="1">
+      <stop stop-color="#a7d9cf"/><stop offset=".7" stop-color="#f7edcd"/><stop offset="1" stop-color="#fed39d"/>
+    </linearGradient>
+    <linearGradient id="lake" x2=".3" y2="1">
+      <stop stop-color="#f9e8bf"/><stop offset=".32" stop-color="#9ecab8"/><stop offset="1" stop-color="#287f76"/>
+    </linearGradient>
+    <g id="pine"><path d="M0 0L-6 29L-2 25L-12 51L-6 47L-17 71L-8 67L-21 89L-2 85V102H2V84L19 91L9 66L15 72L6 45L10 51L3 26L6 31Z"/></g>
+    <g id="grove"><use href="#pine"/><use href="#pine" transform="translate(24 26) scale(.8)"/><use href="#pine" transform="translate(52 -14) scale(1.2)"/><use href="#pine" transform="translate(82 12) scale(.9)"/></g>
+  </defs>
+  <rect width="600" height="360" fill="url(#sky)"/>
+  <circle cx="405" cy="169" r="65" fill="#f18b5a"/>
+  <path fill="#fff6da" opacity=".8" d="M78 135Q110 125 147 125Q169 104 218 121Q250 118 276 135ZM350 191Q412 183 438 185Q469 169 511 180L600 187V193Z"/>
+  <path d="M0 250L74 210L108 225L175 184L220 223L263 205L319 252L368 227L448 273L543 225L600 236V367H0Z" fill="#a2bdb0"/>
+  <path d="M0 289L46 270L125 282L164 252L200 263L244 226L321 288L355 284L410 252L428 256L504 200L532 217L600 158V370H0Z" fill="#6fa599"/>
+  <path d="M0 213Q70 240 140 283T330 342L0 365Z" fill="#41867a"/>
+  <path d="M216 354Q330 331 390 302T487 272L600 223V364Z" fill="#33786b"/>
+  <path fill="#205d53" d="M0 268L81 310L142 321L194 348L0 371ZM600 262Q554 282 512 321L404 350L600 367Z"/>
+  <rect width="600" y="348" height="252" fill="url(#lake)"/>
+  <g stroke="#fff3ce" stroke-width="4" stroke-linecap="round" opacity=".75">
+    <path d="M180 362H425M351 370H476M251 381H370 M385 381H454M300 396H442 M399 406H485M354 420H432M400 434H460M380 453H412M358 474H446M402 487H418M390 512H440"/>
+  </g>
+  <g stroke="#2f8278" stroke-width="3" opacity=".5"><path d="M0 365H114M54 377H194M493 374H600M128 400H264M530 417H600M107 426H170M456 465H518M172 483H296M255 491H348"/></g>
+  <path d="M155 103Q170 103 178 113Q183 100 196 96M215 85Q222 84 230 91Q235 82 244 82M108 160Q118 159 123 165Q127 156 137 155" stroke="#235a53" stroke-width="4" fill="none" stroke-linecap="round"/>
+  <g transform="translate(316 438)">
+    <path d="M0 -106V4" stroke="#164e47" stroke-width="3"/>
+    <path d="M-4 -97Q-20 -44 -54 -6L-4 -12Z" fill="#fff9df"/>
+    <path d="M4 -70L9 -11L41 -6Q32 -42 4 -70" fill="#cf633d"/>
+    <path d="M-67 -1Q-11 5 56 -5L42 9H-48Z" fill="#163f3b"/>
+    <path d="M-26 14L26 14M-10 20L17 20" stroke="#f8efd2" stroke-width="3"/>
+  </g>
+  <g fill="#18564e">
+    <use href="#grove" transform="translate(-12 226) scale(1.13)"/><use href="#grove" transform="translate(93 281) scale(.7)"/>
+    <use href="#grove" transform="translate(511 255) scale(.92)"/><use href="#grove" transform="translate(454 305) scale(.48)"/>
+    <path d="M0 303Q76 330 125 334L225 351H0ZM408 351Q480 324 600 320V351Z"/>
+  </g>
+  <g fill="#0c453f">
+    <use href="#grove" transform="translate(-15 313) scale(2.1)"/><use href="#grove" transform="translate(176 463) scale(1.12)"/>
+    <use href="#grove" transform="translate(492 427) scale(1.4)"/>
+    <path d="M0 428Q153 492 257 541Q374 586 600 494V600H0Z"/>
+  </g>
+  <path fill="#082f31" d="M0 487Q280 615 411 569T600 513V600H0Z"/></g></defs>
+<rect x="0" y="0" width="1440" height="900" rx="0" fill="#F6F8F6" stroke="none" stroke-width="1"/>
+<rect x="0" y="0" width="238" height="900" rx="0" fill="#FFFFFF" stroke="none" stroke-width="1"/>
+<path d="M237 0L237 900" stroke="#DAE4DF" stroke-width="1"/>
+<g transform="translate(28 32) scale(0.94)"><path d="M0 5Q7 5 15 10V32Q8 27 0 27ZM18 10Q25 5 33 5V27Q24 27 18 32Z" fill="#086B58"/><circle cx="16.5" cy="3" r="3" fill="#DA7045"/></g><text x="71" y="55" font-size="23" fill="#1E302E" font-weight="700" font-family="'Songti SC','STSong','SimSun','Noto Serif CJK SC',serif">页边集</text>
+<text x="31" y="99" font-size="14" fill="#62746E">本地博客管理</text>
+<path d="M26 126L212 126" stroke="#DAE4DF" stroke-width="1"/>
+<rect x="22" y="151" width="193" height="44" rx="8" fill="#086B58" stroke="none" stroke-width="1"/><g transform="translate(73.5 164) scale(0.750)" fill="none" stroke="#FFFFFF" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v16M4 12h16"/></g><text x="130.5" y="178" font-size="15" fill="#FFFFFF" font-weight="600" text-anchor="middle">新建文章</text>
+<text x="33" y="249" font-size="13" fill="#62746E" font-weight="500">内容</text>
+<rect x="17" y="266" width="204" height="46" rx="8" fill="#E2F2EB" stroke="none" stroke-width="1"/>
+<g transform="translate(35 279) scale(0.833)" fill="none" stroke="#086B58" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></g>
+<text x="70" y="295" font-size="16" fill="#086B58" font-weight="600">文章管理</text>
+<text x="198" y="294" font-size="14" fill="#086B58" font-weight="500" text-anchor="end">4</text>
+<g transform="translate(35 332) scale(0.833)" fill="none" stroke="#526660" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M16 4l4 4M4 16 17 3Q19 1 22 6L8 20l-5 1Z"/></g>
+<text x="70" y="348" font-size="16" fill="#526660" font-weight="500">草稿箱</text>
+<text x="198" y="347" font-size="14" fill="#62746E" font-weight="500" text-anchor="end">1</text>
+<g transform="translate(35 385) scale(0.833)" fill="none" stroke="#526660" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"/><circle cx="8" cy="9" r="1.5"/><path d="M2 17l6-4 4 3 5-6 5 5"/></g>
+<text x="70" y="401" font-size="16" fill="#526660" font-weight="500">图片库</text>
+<g transform="translate(35 438) scale(0.833)" fill="none" stroke="#526660" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4h9l9 9-8 8-10-10Z"/><circle cx="8" cy="8" r="1"/></g>
+<text x="70" y="454" font-size="16" fill="#526660" font-weight="500">分类与标签</text>
+<path d="M26 494L212 494" stroke="#DAE4DF" stroke-width="1"/>
+<text x="33" y="536" font-size="13" fill="#62746E" font-weight="500">站点</text>
+<g transform="translate(35 568) scale(0.833)" fill="none" stroke="#526660" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11a9 9 0 1 1 2 7M2 5v6h6M12 6v6l4 2"/></g>
+<text x="70" y="584" font-size="16" fill="#526660" font-weight="500">发布记录</text>
+<g transform="translate(35 621) scale(0.833)" fill="none" stroke="#526660" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7h4m5 0h9M3 17h10m5 0h3"/><circle cx="9.5" cy="7" r="2.5"/><circle cx="15.5" cy="17" r="2.5"/></g>
+<text x="70" y="637" font-size="16" fill="#526660" font-weight="500">网站设置</text>
+<path d="M26 800L212 800" stroke="#DAE4DF" stroke-width="1"/>
+<circle cx="39" cy="837" r="4" fill="#086B58"/>
+<text x="54" y="842" font-size="15" fill="#1E302E" font-weight="600">本机已连接</text>
+<text x="33" y="871" font-size="14" fill="#62746E">127.0.0.1  ·  4310</text>
+<rect x="238" y="0" width="1202" height="76" rx="0" fill="#FFFFFF" stroke="none" stroke-width="1"/>
+<path d="M238 75L1440 75" stroke="#DAE4DF" stroke-width="1"/>
+<text x="285" y="45" font-size="16" fill="#1E302E" font-weight="600">页边集</text>
+<text x="357" y="45" font-size="16" fill="#62746E">/</text>
+<text x="385" y="45" font-size="16" fill="#526660">文章管理</text>
+<text x="1360" y="44" font-size="15" fill="#086B58" font-weight="500" text-anchor="end">访问博客</text>
+<g transform="translate(1370.5 29.5) scale(0.708)" fill="none" stroke="#086B58" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19 19 5M7 5h12v12"/></g>
+<text x="286" y="151" font-size="31" fill="#1E302E" font-weight="700">文章管理</text>
+<text x="286" y="190" font-size="16" fill="#526660">3 篇已上线，1 篇草稿。另有 1 篇线上文章在本机修改过。</text>
+<g transform="translate(1205.5 153.5) scale(0.708)" fill="none" stroke="#62746E" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11a9 9 0 1 1 2 7M2 5v6h6M12 6v6l4 2"/></g>
+<text x="1234" y="167" font-size="14" fill="#62746E">刚刚核对过线上状态</text>
+<rect x="285" y="229" width="1106" height="528" rx="14" fill="#FFFFFF" stroke="#DAE4DF" stroke-width="1"/>
+<text x="317" y="277" font-size="16" fill="#086B58" font-weight="600">全部  4</text>
+<path d="M317 299L373 299" stroke="#086B58" stroke-width="3"/>
+<text x="408" y="277" font-size="16" fill="#526660">草稿  1</text>
+<text x="500" y="277" font-size="16" fill="#526660">已上线  3</text>
+<text x="615" y="277" font-size="16" fill="#526660">有修改  1</text>
+<text x="724" y="277" font-size="16" fill="#526660">已撤下  0</text>
+<rect x="918" y="251" width="259" height="41" rx="8" fill="#FFFFFF" stroke="#DAE4DF" stroke-width="1"/>
+<g transform="translate(930 262) scale(0.750)" fill="none" stroke="#62746E" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="10.5" cy="10.5" r="7.5"/><path d="M16 16l5 5"/></g>
+<text x="959" y="277" font-size="14" fill="#62746E">搜索标题、正文或标签</text>
+<rect x="1194" y="251" width="165" height="41" rx="8" fill="#FFFFFF" stroke="#DAE4DF" stroke-width="1"/>
+<text x="1212" y="277" font-size="14" fill="#526660">全部分类</text>
+<g transform="translate(1328.5 263.5) scale(0.708)" fill="none" stroke="#62746E" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></g>
+<path d="M285 300L1391 300" stroke="#DAE4DF" stroke-width="1"/>
+<rect x="286" y="301" width="1104" height="49" rx="0" fill="#F7F9F8" stroke="none" stroke-width="1"/>
+<text x="319" y="332" font-size="14" fill="#62746E" font-weight="500">文章</text>
+<text x="724" y="332" font-size="14" fill="#62746E" font-weight="500">分类</text>
+<text x="871" y="332" font-size="14" fill="#62746E" font-weight="500">状态</text>
+<text x="1055" y="332" font-size="14" fill="#62746E" font-weight="500">最近编辑</text>
+<text x="1252" y="332" font-size="14" fill="#62746E" font-weight="500">操作</text>
+<path d="M285 350L1391 350" stroke="#DAE4DF" stroke-width="1"/>
+<clipPath id="art-box"><rect x="317" y="373" width="75" height="57" rx="7"/></clipPath><g clip-path="url(#art-box)"><svg x="317" y="373" width="75" height="57" viewBox="0 0 600 600" preserveAspectRatio="xMidYMid slice"><use href="#scenery" xlink:href="#scenery"/></svg></g>
+<text x="413" y="396" font-size="17" fill="#1E302E" font-weight="600">湖边的最后一片白帆</text>
+<text x="413" y="422" font-size="14" fill="#62746E">散步    ·    黄昏</text>
+<text x="724" y="406" font-size="15" fill="#526660">生活随笔</text>
+<rect x="871" y="387" width="93" height="28" rx="14" fill="#EDF0F5" stroke="none" stroke-width="1"/><circle cx="885" cy="401" r="3.4" fill="#495A70"/><text x="895" y="406" font-size="14" fill="#495A70" font-weight="500">本地草稿</text>
+<text x="1055" y="406" font-size="14" fill="#526660">刚刚</text>
+<text x="1252" y="406" font-size="15" fill="#086B58" font-weight="500">继续写</text>
+<circle cx="1331" cy="401" r="2" fill="#526660"/>
+<circle cx="1338" cy="401" r="2" fill="#526660"/>
+<circle cx="1345" cy="401" r="2" fill="#526660"/>
+<path d="M317 452L1359 452" stroke="#DAE4DF" stroke-width="1"/>
+<rect x="317" y="474" width="75" height="57" rx="7" fill="#F1F5F2" stroke="none" stroke-width="1"/>
+<g transform="translate(343 491) scale(0.917)" fill="none" stroke="#82968C" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></g>
+<text x="413" y="497" font-size="17" fill="#1E302E" font-weight="600">给半年后的自己写笔记</text>
+<text x="413" y="523" font-size="14" fill="#62746E">写作    ·    笔记</text>
+<text x="724" y="507" font-size="15" fill="#526660">阅读与写作</text>
+<rect x="871" y="476" width="79" height="28" rx="14" fill="#E2F2EB" stroke="none" stroke-width="1"/><circle cx="885" cy="490" r="3.4" fill="#086B58"/><text x="895" y="495" font-size="14" fill="#086B58" font-weight="500">已上线</text>
+<circle cx="883" cy="525" r="3.3" fill="#B9621B"/>
+<text x="894" y="530" font-size="13" fill="#9F4A24">有本地修改</text>
+<text x="1055" y="507" font-size="14" fill="#526660">今天  14:08</text>
+<text x="1252" y="507" font-size="15" fill="#086B58" font-weight="500">编辑</text>
+<circle cx="1331" cy="502" r="2" fill="#526660"/>
+<circle cx="1338" cy="502" r="2" fill="#526660"/>
+<circle cx="1345" cy="502" r="2" fill="#526660"/>
+<path d="M317 553L1359 553" stroke="#DAE4DF" stroke-width="1"/>
+<rect x="317" y="575" width="75" height="57" rx="7" fill="#F1F5F2" stroke="none" stroke-width="1"/>
+<g transform="translate(343 592) scale(0.917)" fill="none" stroke="#82968C" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></g>
+<text x="413" y="598" font-size="17" fill="#1E302E" font-weight="600">让旧链接在搬家后依然有效</text>
+<text x="413" y="624" font-size="14" fill="#62746E">Astro    ·    GitHub Pages</text>
+<text x="724" y="608" font-size="15" fill="#526660">技术笔记</text>
+<rect x="871" y="589" width="79" height="28" rx="14" fill="#E2F2EB" stroke="none" stroke-width="1"/><circle cx="885" cy="603" r="3.4" fill="#086B58"/><text x="895" y="608" font-size="14" fill="#086B58" font-weight="500">已上线</text>
+<text x="1055" y="608" font-size="14" fill="#526660">2026-10-16</text>
+<text x="1252" y="608" font-size="15" fill="#086B58" font-weight="500">编辑</text>
+<circle cx="1331" cy="603" r="2" fill="#526660"/>
+<circle cx="1338" cy="603" r="2" fill="#526660"/>
+<circle cx="1345" cy="603" r="2" fill="#526660"/>
+<path d="M317 654L1359 654" stroke="#DAE4DF" stroke-width="1"/>
+<rect x="317" y="676" width="75" height="57" rx="7" fill="#F1F5F2" stroke="none" stroke-width="1"/>
+<g transform="translate(343 693) scale(0.917)" fill="none" stroke="#82968C" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></g>
+<text x="413" y="699" font-size="17" fill="#1E302E" font-weight="600">沿河走到天黑</text>
+<text x="413" y="725" font-size="14" fill="#62746E">散步    ·    城市</text>
+<text x="724" y="709" font-size="15" fill="#526660">生活随笔</text>
+<rect x="871" y="690" width="79" height="28" rx="14" fill="#E2F2EB" stroke="none" stroke-width="1"/><circle cx="885" cy="704" r="3.4" fill="#086B58"/><text x="895" y="709" font-size="14" fill="#086B58" font-weight="500">已上线</text>
+<text x="1055" y="709" font-size="14" fill="#526660">2026-09-23</text>
+<text x="1252" y="709" font-size="15" fill="#086B58" font-weight="500">编辑</text>
+<circle cx="1331" cy="704" r="2" fill="#526660"/>
+<circle cx="1338" cy="704" r="2" fill="#526660"/>
+<circle cx="1345" cy="704" r="2" fill="#526660"/>
+<g transform="translate(294 795) scale(0.667)" fill="none" stroke="#62746E" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M7 10V7a5 5 0 0 1 10 0v3M12 14v3"/></g>
+<text x="321" y="808" font-size="14" fill="#62746E">本地草稿和未发布的修改只保存在这台 Mac 上。</text>
+</svg>
