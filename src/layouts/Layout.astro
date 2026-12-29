@@ -12,7 +12,6 @@ import {
 	AUTO_MODE,
 	BANNER_HEIGHT,
 	BANNER_HEIGHT_EXTEND,
-	BANNER_HEIGHT_HOME,
 	DARK_MODE,
 	DEFAULT_THEME,
 	LIGHT_MODE,
@@ -67,13 +66,6 @@ if (!lang) {
 }
 const siteLang = lang.replace("_", "-");
 
-const bannerOffsetByPosition = {
-	top: `${BANNER_HEIGHT_EXTEND}vh`,
-	center: `${BANNER_HEIGHT_EXTEND / 2}vh`,
-	bottom: "0",
-};
-const bannerOffset =
-	bannerOffsetByPosition[siteConfig.banner.position || "center"];
 ---
 
 <!DOCTYPE html>
@@ -165,12 +157,21 @@ const bannerOffset =
 </html>
 
 <style is:global define:vars={{
-	bannerOffset,
-	'banner-height-home': `${BANNER_HEIGHT_HOME}vh`,
-	'banner-height': `${BANNER_HEIGHT}vh`,
+	'banner-height-base': `max(17rem, ${BANNER_HEIGHT}vh, 21vw)`,
+	'banner-height-extend': `${BANNER_HEIGHT_EXTEND}vh`,
 }}>
 @tailwind components;
 @layer components {
+	.enable-banner {
+		--banner-height: var(--banner-height-base);
+		--banner-height-home: calc(var(--banner-height) + var(--banner-height-extend));
+	}
+	/* Below lg the home banner has no vertical extension. Leave room for its controls. */
+	@media (max-width: 1023px) {
+		.enable-banner[class~="lg:is-home"] {
+			--banner-height: max(21rem, var(--banner-height-base));
+		}
+	}
 	.enable-banner.is-home #banner-wrapper {
 		@apply h-[var(--banner-height-home)] translate-y-[var(--banner-height-extend)]
 	}
@@ -182,7 +183,7 @@ const bannerOffset =
 		@apply h-[var(--banner-height-home)] translate-y-0
 	}
 	.enable-banner #banner {
-		@apply h-[var(--banner-height-home)] translate-y-[var(--bannerOffset)]
+		@apply h-[var(--banner-height)] translate-y-[var(--banner-height-extend)]
 	}
 	.enable-banner.is-home #main-grid {
 		@apply translate-y-[var(--banner-height-extend)];
@@ -211,11 +212,9 @@ import {getHue, getStoredTheme, setHue, setTheme} from "../utils/setting-utils";
 import {pathsEqual, url} from "../utils/url-utils";
 import {
 	BANNER_HEIGHT,
-	BANNER_HEIGHT_HOME,
 	BANNER_HEIGHT_EXTEND,
 	MAIN_PANEL_OVERLAPS_BANNER_HEIGHT
 } from "../constants/constants";
-import { siteConfig } from '../config';
 
 /* Preload fonts */
 // (async function() {
@@ -368,24 +367,11 @@ function initCustomScrollbar() {
 	});
 }
 
-function showBanner() {
-	if (!siteConfig.banner.enable) return;
-
-	const banner = document.getElementById('banner');
-	if (!banner) {
-		console.error('Banner element not found');
-		return;
-	}
-
-	banner.classList.remove('opacity-0', 'scale-105');
-}
-
 function init() {
 	// disableAnimation()()		// TODO
 	loadTheme();
 	loadHue();
 	initCustomScrollbar();
-	showBanner();
 }
 
 /* Load settings when entering the site */
@@ -498,11 +484,8 @@ function scrollFunction() {
 		const NAVBAR_HEIGHT = 72
 		const MAIN_PANEL_EXCESS_HEIGHT = MAIN_PANEL_OVERLAPS_BANNER_HEIGHT * 16			// The height the main panel overlaps the banner
 
-		let bannerHeight = BANNER_HEIGHT
-		if (document.body.classList.contains('lg:is-home') && window.innerWidth >= 1024) {
-			bannerHeight = BANNER_HEIGHT_HOME
-		}
-		let threshold = window.innerHeight * (bannerHeight / 100) - NAVBAR_HEIGHT - MAIN_PANEL_EXCESS_HEIGHT - 16
+		const visibleHeight = document.getElementById('banner')?.offsetHeight ?? bannerHeight
+		const threshold = visibleHeight - NAVBAR_HEIGHT - MAIN_PANEL_EXCESS_HEIGHT - 16
 		if (document.body.scrollTop >= threshold || document.documentElement.scrollTop >= threshold) {
 			navbar.classList.add('navbar-hidden')
 		} else {

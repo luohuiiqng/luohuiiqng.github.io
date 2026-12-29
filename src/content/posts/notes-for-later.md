@@ -1,6 +1,7 @@
 ---
 title: 给半年后的自己写笔记
 published: 2026-11-08
+image: "notes-for-later/images/cover-notes-for-later.webp"
 description: 重新读到笔记里的 720，我才发现自己漏写了最重要的两行。
 tags: [写作, 笔记]
 category: 阅读与写作

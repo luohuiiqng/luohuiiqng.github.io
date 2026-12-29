@@ -1,5 +1,11 @@
 import type { AUTO_MODE, DARK_MODE, LIGHT_MODE } from "@constants/constants";
 
+type BannerArtwork = {
+	src: string;
+	alt?: string;
+	position?: "top" | "center" | "bottom" | `${number}% ${number}%`;
+};
+
 export type SiteConfig = {
 	title: string;
 	subtitle: string;
@@ -20,10 +26,9 @@ export type SiteConfig = {
 		hue: number;
 		fixed: boolean;
 	};
-	banner: {
+	banner: BannerArtwork & {
 		enable: boolean;
-		src: string;
-		position?: "top" | "center" | "bottom";
+		slides?: BannerArtwork[];
 		credit: {
 			enable: boolean;
 			text: string;

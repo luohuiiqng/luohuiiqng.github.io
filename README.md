@@ -4,7 +4,7 @@
 
 [访问博客](https://luohuiiqng.github.io/) · [订阅 RSS](https://luohuiiqng.github.io/rss.xml) · [文章归档](https://luohuiiqng.github.io/archive/)
 
-初始版本以「页边集」为站名，使用山景头像和三篇示例文章展示主题。站名、文章和个人资料均可替换。
+「页边集」采用[荷叶少女系列插画](docs/illustrations.md)。首页轮播「荷塘听雨」「樱花来信」和「湖畔流萤」，同一位女孩也出现在头像和三篇文章的封面里。
 
 [![Fuwari 中文版桌面首页](docs/preview/home.png)](docs/preview/home.png)
 

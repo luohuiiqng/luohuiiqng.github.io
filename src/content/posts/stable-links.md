@@ -1,6 +1,7 @@
 ---
 title: 让旧链接在搬家后依然有效
 published: 2026-10-16
+image: "stable-links/images/cover-stable-links.webp"
 description: 整理博客时先保存一份旧网址清单。用一篇文章，看看目录、标题和网址如何各自变化。
 tags: [Astro, GitHub Pages]
 category: 技术笔记

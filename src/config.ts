@@ -16,9 +16,22 @@ export const siteConfig: SiteConfig = {
 		fixed: false,
 	},
 	banner: {
-		enable: false,
-		src: "/images/lake.svg",
-		position: "center",
+		enable: true,
+		src: "/images/lotus-rain.webp",
+		alt: "荷塘落雨，栗发女孩在一片大荷叶下避雨",
+		position: "52% 46%",
+		slides: [
+			{
+				src: "/images/spring-letter.webp",
+				alt: "樱花随风飘落，女孩捧着一封信回眸",
+				position: "54% 42%",
+			},
+			{
+				src: "/images/starry-water.webp",
+				alt: "星光映在湖面，女孩望着眼前的萤火虫",
+				position: "36% 39%",
+			},
+		],
 		credit: { enable: false, text: "", url: "" },
 	},
 	toc: {
@@ -33,7 +46,7 @@ export const navBarConfig: NavBarConfig = {
 };
 
 export const profileConfig: ProfileConfig = {
-	avatar: "/images/lake.svg",
+	avatar: "/images/lotus-portrait.webp",
 	name: "页边集",
 	bio: "写程序，也写生活。记下项目里的取舍、读过的书和走过的路。",
 	links: [],

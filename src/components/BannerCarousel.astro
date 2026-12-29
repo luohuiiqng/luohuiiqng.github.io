@@ -1,0 +1,196 @@
+---
+import { siteConfig } from "@/config";
+import { MAIN_PANEL_OVERLAPS_BANNER_HEIGHT } from "@constants/constants";
+import { url } from "@utils/url-utils";
+import { Icon } from "astro-icon/components";
+
+const { banner } = siteConfig;
+const scenes = [banner, ...(banner.slides ?? [])];
+const overlap = MAIN_PANEL_OVERLAPS_BANNER_HEIGHT + "rem";
+---
+
+<section id="banner" data-index="0" aria-label="首页插画" aria-roledescription="轮播图"
+    class="relative w-full overflow-hidden transition-all duration-700" style={`--overlap: ${overlap}`}>
+    {scenes.map(({src, position, alt}, index) => (
+        <div class="scene" aria-hidden={index !== 0}>
+            <img src={src.startsWith("/") ? url(src) : src} alt={alt || ""}
+                style={`object-position: ${position ?? "center"}`}
+                fetchpriority={index === 0 ? "high" : "low"} decoding="async" draggable="false" />
+        </div>
+    ))}
+    {scenes.length > 1 && (
+        <div class="controls" hidden>
+            <button type="button" class="arrow" data-prev aria-label="上一张插画">
+                <Icon name="material-symbols:chevron-left-rounded" />
+            </button>
+            <div class="pager">
+                {scenes.map(({alt}, index) => (
+                    <button type="button" data-dot aria-current={index === 0 ? "true" : "false"}
+                        aria-label={`第 ${index + 1} 张${alt ? " · " + alt : ""}`}><span></span></button>
+                ))}
+                <button type="button" data-pause aria-label="暂停轮播">
+                    <Icon name="material-symbols:pause-rounded" class="pause" />
+                    <Icon name="material-symbols:play-arrow-rounded" class="play" />
+                </button>
+            </div>
+            <button type="button" class="arrow" data-next aria-label="下一张插画">
+                <Icon name="material-symbols:chevron-right-rounded" />
+            </button>
+        </div>
+    )}
+</section>
+
+<style>
+    #banner {
+        isolation: isolate;
+        touch-action: pan-y pinch-zoom;
+        background: var(--page-bg);
+    }
+    .scene, .scene img, #banner::after {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        user-select: none;
+        pointer-events: none;
+    }
+    .scene { opacity: 0; transition: opacity .85s ease; }
+    .scene[aria-hidden="false"] { opacity: 1; }
+    #banner::after {
+        content: "";
+        background: linear-gradient(transparent 65%, rgb(12 24 46 / 13%));
+    }
+    :global(.dark) #banner::after { background: rgb(5 13 40 / 17%); }
+    .controls { position: absolute; inset: 4.5rem 0 var(--overlap); z-index: 1; pointer-events: none; }
+    .controls[hidden] { display: none; }
+    .arrow, .pager {
+        position: absolute;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: white;
+        background: rgb(19 35 59 / 30%);
+        border: 1px solid rgb(255 255 255 / 40%);
+        box-shadow: 0 2px 14px rgb(12 24 46 / 12%);
+        backdrop-filter: blur(12px);
+        border-radius: 99px;
+        pointer-events: auto;
+    }
+    button {
+        display: grid;
+        place-items: center;
+        cursor: pointer;
+        border-radius: 99px;
+        touch-action: manipulation;
+        transition: background-color .25s;
+    }
+    button:focus-visible { outline: 2px solid white; outline-offset: 3px; }
+    .arrow { top: 50%; transform: translateY(-50%); width: 2.8rem; height: 2.8rem; font-size: 1.9rem; }
+    [data-prev] { left: clamp(1rem, 2.5vw, 3.5rem); }
+    [data-next] { right: clamp(1rem, 2.5vw, 3.5rem); }
+    .pager { bottom: 1rem; left: 50%; transform: translateX(-50%); padding: 0 .4rem 0 .7rem; }
+    [data-dot] { height: 2.1rem; min-width: 1.5rem; padding: 0 .45rem; }
+    [data-dot] span {
+        display: block;
+        border-radius: 1rem;
+        background: white;
+        opacity: .64;
+        height: .42rem;
+        width: .42rem;
+        transition: width .36s, opacity .36s;
+    }
+    [data-dot][aria-current="true"] span { width: 1.65rem; opacity: 1; }
+    [data-pause] { height: 1.8rem; width: 1.8rem; margin-left: .35rem; font-size: 1.15rem; }
+    [data-pause] :global(.play), [data-paused] :global(.pause) { display: none; }
+    [data-paused] :global(.play) { display: block; }
+    @media (hover:hover) {
+        .arrow:hover { background: rgb(19 35 59 / 55%); }
+        [data-pause]:hover { background: rgb(255 255 255 / 20%); }
+        [data-dot]:hover span { opacity: 1; }
+    }
+    @media (max-width: 767px) {
+        .arrow { width: 2.5rem; height: 2.5rem; font-size: 1.6rem; }
+        .pager { bottom: .72rem; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+        #banner, .scene, [data-dot] span { transition: none; }
+    }
+</style>
+
+<script>
+    // Swup runs this script on every visit but keeps the same banner in the DOM.
+    function carousel(root: HTMLElement) {
+        if (root.hasAttribute("data-initialized")) return;
+        const scenes = Array.from(root.querySelectorAll<HTMLElement>(".scene"));
+        const controls = root.querySelector<HTMLElement>(".controls");
+        if (!controls || scenes.length < 2) return;
+        root.setAttribute("data-initialized", "");
+        const dots = Array.from(controls.querySelectorAll<HTMLButtonElement>("[data-dot]"));
+        const pause = controls.querySelector<HTMLButtonElement>("[data-pause]")!;
+        const motion = matchMedia("(prefers-reduced-motion: reduce)");
+        const isHome = () => document.body.classList.contains("lg:is-home");
+        let index = 0;
+        let paused = motion.matches;
+        let visible = false;
+        let timer: number | undefined;
+        let start: Touch | undefined;
+
+        function schedule() {
+            clearTimeout(timer);
+            controls!.hidden = !isHome();
+            pause.toggleAttribute("data-paused", paused);
+            pause.setAttribute("aria-label", paused ? "播放轮播" : "暂停轮播");
+            if (!isHome() || paused || document.hidden || !visible || start) return;
+            timer = window.setTimeout(() => show(index + 1), 8000);
+        }
+
+        function show(next: number) {
+            index = (next + scenes.length) % scenes.length;
+            root.dataset.index = String(index);
+            scenes.forEach((scene, i) => {
+                scene.setAttribute("aria-hidden", String(i !== index));
+                dots[i].setAttribute("aria-current", String(i === index));
+            });
+            schedule();
+        }
+
+        controls.querySelector("[data-prev]")?.addEventListener("click", () => show(index - 1));
+        controls.querySelector("[data-next]")?.addEventListener("click", () => show(index + 1));
+        dots.forEach((dot, i) => dot.addEventListener("click", () => show(i)));
+        pause.addEventListener("click", () => {
+            paused = !paused;
+            schedule();
+        });
+        controls.addEventListener("keydown", (e) => {
+            if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return;
+            e.preventDefault();
+            show(index + (e.key === "ArrowLeft" ? -1 : 1));
+            if (dots.includes(e.target as HTMLButtonElement)) dots[index].focus();
+        });
+
+        root.addEventListener("touchstart", (e) => {
+            start = isHome() && e.touches.length === 1 ? e.touches[0] : undefined;
+            schedule();
+        }, { passive: true });
+        root.addEventListener("touchend", (e) => {
+            if (!start) return;
+            const dx = e.changedTouches[0].clientX - start.clientX;
+            const dy = e.changedTouches[0].clientY - start.clientY;
+            start = undefined;
+            if (Math.abs(dx) > 42 && Math.abs(dx) > Math.abs(dy) * 1.4) show(index + (dx < 0 ? 1 : -1));
+            else schedule();
+        }, { passive: true });
+        root.addEventListener("touchcancel", () => { start = undefined; schedule(); });
+        motion.addEventListener("change", () => { paused = motion.matches; schedule(); });
+        document.addEventListener("visibilitychange", schedule);
+        new MutationObserver(schedule).observe(document.body, { attributes: true, attributeFilter: ["class"] });
+        new IntersectionObserver(([entry]) => {
+            visible = entry.isIntersecting;
+            schedule();
+        }).observe(root);
+        schedule();
+    }
+    const banner = document.getElementById("banner");
+    if (banner) carousel(banner);
+</script>

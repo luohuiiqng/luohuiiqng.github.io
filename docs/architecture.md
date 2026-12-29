@@ -2,7 +2,7 @@
 
 [项目总览](../README.md) · [模板与配置](themes.md) · [页面与交互](design.md) · [写作与发布](publishing.md)
 
-本站采用 **Fuwari + Astro 静态构建**，GitHub Pages 只接收 `dist/`。简体中文界面沿用 Fuwari 的文章卡片、分页、侧栏和明暗模式，默认关闭大横幅。主页和文章由 Astro 生成 HTML，归档筛选和搜索由浏览器执行，无需常驻服务端或数据库。
+本站采用 **Fuwari + Astro 静态构建**，GitHub Pages 只接收 `dist/`。简体中文界面沿用 Fuwari 的文章卡片、分页、侧栏和明暗模式，并使用响应式横幅。主页和文章由 Astro 生成 HTML，归档筛选和搜索由浏览器执行，无需常驻服务端或数据库。
 
 ## 1. 内容如何生成网站
 

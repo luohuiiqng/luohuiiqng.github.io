@@ -1,6 +1,7 @@
 ---
 title: 沿河走到天黑
 published: 2026-09-23
+image: "along-the-river/images/cover-along-the-river.webp"
 description: 傍晚出门时没有目的地，回来时记住了三座桥的名字。
 tags: [散步, 城市]
 category: 生活随笔
