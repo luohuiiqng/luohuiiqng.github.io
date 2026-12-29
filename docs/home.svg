@@ -1,0 +1,105 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1606" height="948" viewBox="0 0 1606 948" role="img" aria-labelledby="name desc" font-family="'PingFang SC','Microsoft YaHei','Noto Sans CJK SC',sans-serif">
+<title id="name">个人博客 · 首页版式示意</title>
+<desc id="desc">站名和简介之后可以直接阅读最近文章。手机上将日期移到标题上方。</desc>
+<rect x="0" y="0" width="1606" height="948" rx="0" fill="#E5EBE7"/>
+<text x="32" y="46" font-size="20" fill="#146853" font-weight="700" font-family="Georgia,'Times New Roman',serif">01</text>
+<text x="68" y="46" font-size="20" fill="#202E29" font-weight="600">首页</text>
+<text x="1152" y="46" font-size="16" fill="#475E54" text-anchor="end">桌面  /  1120 × 844</text>
+<text x="1184" y="46" font-size="16" fill="#475E54">浅色模式</text>
+<text x="1574" y="46" font-size="16" fill="#475E54" text-anchor="end">手机  /  390 × 844</text>
+<g transform="translate(32 72)">
+<rect x="0" y="0" width="1120" height="844" rx="0" fill="#FAF9F5"/>
+<g transform="translate(80 26) scale(1)">
+<path fill="#146853" d="M0 4C5 4 10 6 14 9V30C10 27 5 25 0 25Z M17 9Q22 5 30 4V25Q23 25 17 30Z"/><path d="M4 10L10 12.5M4 15L10 17.5" stroke="#FAF9F5" stroke-opacity=".85" stroke-width="1.4"/><circle cx="15.5" cy="2.4" r="3" fill="#BC583D"/>
+</g>
+<text x="122" y="49" font-size="24" fill="#202E29" font-weight="700" font-family="'Songti SC','STSong','SimSun','Noto Serif CJK SC',serif">页边集</text>
+<text x="816" y="46" font-size="16" fill="#202E29">文章</text>
+
+<text x="881" y="46" font-size="16" fill="#202E29">关于</text>
+<g transform="translate(968 41)" fill="none" stroke="#202E29" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><circle cx="-1.5" cy="-1.5" r="6.5"/><path d="M3.5 3.5L8.5 8.5"/></g>
+<g transform="translate(1027 41)" fill="none" stroke="#202E29" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M8.5 2A8.8 8.8 0 1 1 -2 -8.5 8.5 8.5 0 0 0 8.5 2Z"/></g>
+<path d="M80 82L1040 82" stroke="#DADFD8" stroke-width="1"/>
+<text x="80" y="188" font-size="44" fill="#202E29" font-weight="700" font-family="'Songti SC','STSong','SimSun','Noto Serif CJK SC',serif">写程序，也写生活。</text>
+<text x="81" y="237" font-size="18" fill="#596761">记下项目里的取舍、读过的书和走过的路。</text>
+<g transform="translate(649 111) scale(1)">
+<circle cx="239" cy="43" r="21" fill="#BC583D"/>
+<path fill="#DCE6DB" d="M0 121Q46 112 77 94T136 76Q145 76 155 71Q174 64 180 65Q194 65 200 69T227 75T257 72Q280 62 300 71Q332 83 344 100V132H0Z"/>
+<path fill="#ABCBBC" d="M60 128Q127 121 163 96Q178 85 191 86Q209 90 221 89Q243 86 268 73Q288 61 308 62T365 77V132Z"/>
+<path fill="#6FA38F" d="M4 133Q78 119 132 95Q153 86 179 98Q216 113 253 107L360 132Z"/>
+<path fill="#317860" d="M120 135Q193 129 240 108Q259 102 282 93Q293 89 302 95Q321 105 341 105Q363 108 382 118L382 135Z"/>
+<path fill="#174C42" d="M206 139Q252 128 269 128Q296 122 315 110Q336 98 347 100Q372 105 390 90V139Z"/>
+<path fill="#FAF9F5" d="M-2 119Q54 116 97 120T199 124Q241 122 259 126L196 129L304 132Q360 131 392 127V159H-2Z"/>
+<g stroke="#77A998" stroke-width="1.5" fill="none" stroke-linecap="round"><path d="M29 126h62m-20 7h97m-64 6h29m9 0h64m-19 7h76m12 0h14m-34 -8h81m-258 8h12m212 7h31"/></g>
+<g transform="translate(138 104)" fill="#16493F"><path d="M-23 19Q-7 21 23 17L18 22H-16Z"/><path d="M-1 13V-11Q-5 4 -15 16Z"/><path d="M2 -6V13H12Z"/></g>
+<path d="M60 65q5 -2 11 2q3 -7 10 -8M97 45q4 -1 8 2q3 -6 8 -6M122 54q4 -1 7 1q2 -5 6 -5" stroke="#29554C" stroke-width="1.6" fill="none" stroke-linecap="round"/>
+</g>
+<text x="80" y="330" font-size="24" fill="#202E29" font-weight="700" font-family="'Songti SC','STSong','SimSun','Noto Serif CJK SC',serif">最近文章</text>
+<text x="948" y="329" font-size="16" fill="#146853">全部文章</text>
+<g transform="translate(1027 323)" fill="none" stroke="#146853" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M-8 0H7M1 -6L7 0L1 6"/></g>
+<path d="M80 352L1040 352" stroke="#DADFD8" stroke-width="1"/>
+<text x="80" y="399" font-size="17" fill="#596761" font-family="Georgia,'Times New Roman',serif">2026.11.08</text>
+<text x="254" y="401" font-size="25" fill="#202E29" font-weight="700" font-family="'Songti SC','STSong','SimSun','Noto Serif CJK SC',serif">给半年后的自己写笔记</text>
+<text x="254" y="439" font-size="17" fill="#596761">重新读到笔记里的 720，我才发现自己漏写了最重要的两行。</text>
+<path d="M80 479L1040 479" stroke="#DADFD8" stroke-width="1"/>
+<text x="80" y="526" font-size="17" fill="#596761" font-family="Georgia,'Times New Roman',serif">2026.10.16</text>
+<text x="254" y="528" font-size="25" fill="#202E29" font-weight="700" font-family="'Songti SC','STSong','SimSun','Noto Serif CJK SC',serif">让旧链接在搬家后依然有效</text>
+<text x="254" y="566" font-size="17" fill="#596761">迁移博客之前，我先整理了一张旧网址和新文章的对照表。</text>
+<path d="M80 606L1040 606" stroke="#DADFD8" stroke-width="1"/>
+<text x="80" y="653" font-size="17" fill="#596761" font-family="Georgia,'Times New Roman',serif">2026.09.23</text>
+<text x="254" y="655" font-size="25" fill="#202E29" font-weight="700" font-family="'Songti SC','STSong','SimSun','Noto Serif CJK SC',serif">沿河走到天黑</text>
+<text x="254" y="693" font-size="17" fill="#596761">傍晚出门时没有目的地，回来时记住了三座桥的名字。</text>
+<path d="M80 733L1040 733" stroke="#DADFD8" stroke-width="1"/>
+<text x="80" y="796" font-size="14" fill="#596761">©  2026  页边集</text>
+<text x="908" y="796" font-size="15" fill="#146853" font-weight="500">RSS</text>
+<text x="975" y="796" font-size="15" fill="#146853">回到顶部</text>
+</g>
+<g transform="translate(1184 72)">
+<rect x="0" y="0" width="390" height="844" rx="0" fill="#FAF9F5"/>
+<g transform="translate(20 20) scale(0.78)">
+<path fill="#146853" d="M0 4C5 4 10 6 14 9V30C10 27 5 25 0 25Z M17 9Q22 5 30 4V25Q23 25 17 30Z"/><path d="M4 10L10 12.5M4 15L10 17.5" stroke="#FAF9F5" stroke-opacity=".85" stroke-width="1.4"/><circle cx="15.5" cy="2.4" r="3" fill="#BC583D"/>
+</g>
+<text x="52" y="39" font-size="20" fill="#202E29" font-weight="700" font-family="'Songti SC','STSong','SimSun','Noto Serif CJK SC',serif">页边集</text>
+<text x="188" y="37" font-size="15" fill="#202E29">文章</text>
+
+<text x="242" y="37" font-size="15" fill="#202E29">关于</text>
+<g transform="translate(309 32)" fill="none" stroke="#202E29" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><circle cx="-1.5" cy="-1.5" r="6.5"/><path d="M3.5 3.5L8.5 8.5"/></g>
+<g transform="translate(357 32)" fill="none" stroke="#202E29" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M8.5 2A8.8 8.8 0 1 1 -2 -8.5 8.5 8.5 0 0 0 8.5 2Z"/></g>
+<path d="M20 64L370 64" stroke="#DADFD8" stroke-width="1"/>
+<text x="20" y="118" font-size="30" fill="#202E29" font-weight="700" font-family="'Songti SC','STSong','SimSun','Noto Serif CJK SC',serif">写程序，也写生活。</text>
+<text x="20" y="153" font-size="16" fill="#596761">记下项目里的取舍、读过的书和走过的路。</text>
+<g transform="translate(83 163) scale(0.73)">
+<circle cx="239" cy="43" r="21" fill="#BC583D"/>
+<path fill="#DCE6DB" d="M0 121Q46 112 77 94T136 76Q145 76 155 71Q174 64 180 65Q194 65 200 69T227 75T257 72Q280 62 300 71Q332 83 344 100V132H0Z"/>
+<path fill="#ABCBBC" d="M60 128Q127 121 163 96Q178 85 191 86Q209 90 221 89Q243 86 268 73Q288 61 308 62T365 77V132Z"/>
+<path fill="#6FA38F" d="M4 133Q78 119 132 95Q153 86 179 98Q216 113 253 107L360 132Z"/>
+<path fill="#317860" d="M120 135Q193 129 240 108Q259 102 282 93Q293 89 302 95Q321 105 341 105Q363 108 382 118L382 135Z"/>
+<path fill="#174C42" d="M206 139Q252 128 269 128Q296 122 315 110Q336 98 347 100Q372 105 390 90V139Z"/>
+<path fill="#FAF9F5" d="M-2 119Q54 116 97 120T199 124Q241 122 259 126L196 129L304 132Q360 131 392 127V159H-2Z"/>
+<g stroke="#77A998" stroke-width="1.5" fill="none" stroke-linecap="round"><path d="M29 126h62m-20 7h97m-64 6h29m9 0h64m-19 7h76m12 0h14m-34 -8h81m-258 8h12m212 7h31"/></g>
+<g transform="translate(138 104)" fill="#16493F"><path d="M-23 19Q-7 21 23 17L18 22H-16Z"/><path d="M-1 13V-11Q-5 4 -15 16Z"/><path d="M2 -6V13H12Z"/></g>
+<path d="M60 65q5 -2 11 2q3 -7 10 -8M97 45q4 -1 8 2q3 -6 8 -6M122 54q4 -1 7 1q2 -5 6 -5" stroke="#29554C" stroke-width="1.6" fill="none" stroke-linecap="round"/>
+</g>
+<text x="20" y="321" font-size="21" fill="#202E29" font-weight="700" font-family="'Songti SC','STSong','SimSun','Noto Serif CJK SC',serif">最近文章</text>
+<text x="289" y="319" font-size="14" fill="#146853">全部文章</text>
+<g transform="translate(361 314)" fill="none" stroke="#146853" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M-8 0H7M1 -6L7 0L1 6"/></g>
+<path d="M20 340L370 340" stroke="#DADFD8" stroke-width="1"/>
+<text x="20" y="369" font-size="14" fill="#596761" font-family="Georgia,'Times New Roman',serif">2026.11.08</text>
+<text x="20" y="403" font-size="21" fill="#202E29" font-weight="700" font-family="'Songti SC','STSong','SimSun','Noto Serif CJK SC',serif">给半年后的自己写笔记</text>
+<text x="20" y="434" font-size="16" fill="#596761">重新读到笔记里的 720，我才发现自己漏写了</text>
+<text x="20" y="460" font-size="16" fill="#596761">最重要的两行。</text>
+<path d="M20 482L370 482" stroke="#DADFD8" stroke-width="1"/>
+<text x="20" y="511" font-size="14" fill="#596761" font-family="Georgia,'Times New Roman',serif">2026.10.16</text>
+<text x="20" y="545" font-size="21" fill="#202E29" font-weight="700" font-family="'Songti SC','STSong','SimSun','Noto Serif CJK SC',serif">让旧链接在搬家后依然有效</text>
+<text x="20" y="576" font-size="16" fill="#596761">迁移博客之前，我先整理了一张旧网址和新文章</text>
+<text x="20" y="602" font-size="16" fill="#596761">的对照表。</text>
+<path d="M20 624L370 624" stroke="#DADFD8" stroke-width="1"/>
+<text x="20" y="653" font-size="14" fill="#596761" font-family="Georgia,'Times New Roman',serif">2026.09.23</text>
+<text x="20" y="687" font-size="21" fill="#202E29" font-weight="700" font-family="'Songti SC','STSong','SimSun','Noto Serif CJK SC',serif">沿河走到天黑</text>
+<text x="20" y="718" font-size="16" fill="#596761">傍晚出门时没有目的地，回来时记住了三座桥的</text>
+<text x="20" y="744" font-size="16" fill="#596761">名字。</text>
+<path d="M20 766L370 766" stroke="#DADFD8" stroke-width="1"/>
+<text x="20" y="813" font-size="14" fill="#596761">©  2026  页边集</text>
+<text x="249" y="813" font-size="14" fill="#146853" font-weight="500">RSS</text>
+<text x="313" y="813" font-size="14" fill="#146853">回到顶部</text>
+</g>
+</svg>

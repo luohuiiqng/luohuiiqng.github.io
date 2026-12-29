@@ -1,0 +1,13 @@
+/* A shared PostCSS entry lets the Markdown styles apply Fuwari's component classes. */
+@import "./main.css";
+@import "./markdown.css";
+@import "./transition.css";
+@import "./expressive-code.css";
+@import "./scrollbar.css";
+@import "./photoswipe.css";
+
+/* Prevent the typography preset from shrinking Chinese body text on mobile. */
+:lang(zh).custom-md.prose {
+    font-size: clamp(16px, 1.2vw, 18px);
+    line-height: 1.9;
+}

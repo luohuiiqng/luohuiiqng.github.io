@@ -1,0 +1,91 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1606" height="948" viewBox="0 0 1606 948" role="img" aria-labelledby="name desc" font-family="'PingFang SC','Microsoft YaHei','Noto Sans CJK SC',sans-serif">
+<title id="name">个人博客 · 文章阅读版式示意</title>
+<desc id="desc">同一篇文章的宽屏浅色和手机深色样稿。宽屏右侧显示目录，窄屏在正文前折叠。</desc>
+<rect x="0" y="0" width="1606" height="948" rx="0" fill="#E5EBE7"/>
+<text x="32" y="46" font-size="20" fill="#146853" font-weight="700" font-family="Georgia,'Times New Roman',serif">02</text>
+<text x="68" y="46" font-size="20" fill="#202E29" font-weight="600">文章阅读</text>
+<text x="1152" y="46" font-size="16" fill="#475E54" text-anchor="end">桌面  /  1120 × 844</text>
+<text x="1184" y="46" font-size="16" fill="#475E54">深色模式</text>
+<text x="1574" y="46" font-size="16" fill="#475E54" text-anchor="end">手机  /  390 × 844</text>
+<g transform="translate(32 72)">
+<rect x="0" y="0" width="1120" height="844" rx="0" fill="#FAF9F5"/>
+<g transform="translate(80 26) scale(1)">
+<path fill="#146853" d="M0 4C5 4 10 6 14 9V30C10 27 5 25 0 25Z M17 9Q22 5 30 4V25Q23 25 17 30Z"/><path d="M4 10L10 12.5M4 15L10 17.5" stroke="#FAF9F5" stroke-opacity=".85" stroke-width="1.4"/><circle cx="15.5" cy="2.4" r="3" fill="#BC583D"/>
+</g>
+<text x="122" y="49" font-size="24" fill="#202E29" font-weight="700" font-family="'Songti SC','STSong','SimSun','Noto Serif CJK SC',serif">页边集</text>
+<text x="816" y="46" font-size="16" fill="#146853" font-weight="600">文章</text>
+<path d="M816 54L847 54" stroke="#146853" stroke-width="2"/>
+<text x="881" y="46" font-size="16" fill="#202E29">关于</text>
+<g transform="translate(968 41)" fill="none" stroke="#202E29" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><circle cx="-1.5" cy="-1.5" r="6.5"/><path d="M3.5 3.5L8.5 8.5"/></g>
+<g transform="translate(1027 41)" fill="none" stroke="#202E29" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M8.5 2A8.8 8.8 0 1 1 -2 -8.5 8.5 8.5 0 0 0 8.5 2Z"/></g>
+<path d="M80 82L1040 82" stroke="#DADFD8" stroke-width="1"/>
+<g transform="translate(89 133)" fill="none" stroke="#146853" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M8 0H-7M-1 -6L-7 0L-1 6"/></g>
+<text x="109" y="138" font-size="15" fill="#146853">全部文章</text>
+<text x="80" y="209" font-size="38" fill="#202E29" font-weight="700" font-family="'Songti SC','STSong','SimSun','Noto Serif CJK SC',serif">给半年后的自己写笔记</text>
+<text x="80" y="251" font-size="14" fill="#596761">2026 年 11 月 8 日</text>
+<text x="222" y="251" font-size="14" fill="#596761">·</text>
+<text x="244" y="251" font-size="14" fill="#146853"># 写作</text>
+<text x="306" y="251" font-size="14" fill="#146853"># 笔记</text>
+<path d="M80 279L764 279" stroke="#DADFD8" stroke-width="1"/>
+<text x="80" y="330" font-size="18" fill="#202E29">上周翻到三月的笔记，里面只写了「把图片宽度改成 720」。我盯着这个数字想了</text>
+<text x="80" y="362.4" font-size="18" fill="#202E29">半天。它指的是原图宽度、页面里的显示宽度，还是导出时的尺寸？</text>
+<text x="80" y="419" font-size="18" fill="#202E29">我重新打开那篇文章，一张照片还没加载完，答案就想起来了。</text>
+<text x="80" y="498" font-size="26" fill="#202E29" font-weight="700" font-family="'Songti SC','STSong','SimSun','Noto Serif CJK SC',serif">先写下遇到的问题</text>
+<text x="80" y="546" font-size="18" fill="#202E29">那天我在地铁上点开自己的博客，等了两站，照片还只露出一截天空。回家查了</text>
+<text x="80" y="578.4" font-size="18" fill="#202E29">一下，才发现手机一直在下载相机里的原图。我给旧笔记补上了两行。</text>
+<rect x="80" y="608" width="684" height="96" rx="0" fill="#EDF2EC"/>
+<path d="M81.5 608L81.5 704" stroke="#146853" stroke-width="3"/>
+<text x="104" y="646" font-size="18" fill="#202E29">页面上照片最宽只显示 720 像素，原图却有 4000 像素宽。</text>
+<text x="104" y="678.4" font-size="18" fill="#202E29">保留原图，另外生成几种尺寸，让浏览器按需选择。</text>
+<text x="80" y="773" font-size="26" fill="#202E29" font-weight="700" font-family="'Songti SC','STSong','SimSun','Noto Serif CJK SC',serif">给数字留一点上下文</text>
+<text x="80" y="821" font-size="18" fill="#202E29">现在再看到 720，我知道该去找哪一段样式，也知道原图可以放心留下。</text>
+<text x="842" y="330" font-size="16" fill="#202E29" font-weight="600">本文目录</text>
+<path d="M843 354L843 473" stroke="#DADFD8" stroke-width="1.5"/>
+<path d="M843 354L843 393" stroke="#146853" stroke-width="3"/>
+<text x="861" y="379" font-size="15" fill="#146853" font-weight="600">先写下遇到的问题</text>
+<text x="861" y="419" font-size="15" fill="#596761">给数字留一点上下文</text>
+<text x="861" y="459" font-size="15" fill="#596761">再读一次，试着复现</text>
+</g>
+<g transform="translate(1184 72)">
+<rect x="0" y="0" width="390" height="844" rx="0" fill="#171E1B"/>
+<g transform="translate(20 20) scale(0.78)">
+<path fill="#83D8B8" d="M0 4C5 4 10 6 14 9V30C10 27 5 25 0 25Z M17 9Q22 5 30 4V25Q23 25 17 30Z"/><path d="M4 10L10 12.5M4 15L10 17.5" stroke="#171E1B" stroke-opacity=".85" stroke-width="1.4"/><circle cx="15.5" cy="2.4" r="3" fill="#E68C72"/>
+</g>
+<text x="52" y="39" font-size="20" fill="#E8EFEA" font-weight="700" font-family="'Songti SC','STSong','SimSun','Noto Serif CJK SC',serif">页边集</text>
+<text x="188" y="37" font-size="15" fill="#83D8B8" font-weight="600">文章</text>
+<path d="M188 45L219 45" stroke="#83D8B8" stroke-width="2"/>
+<text x="242" y="37" font-size="15" fill="#E8EFEA">关于</text>
+<g transform="translate(309 32)" fill="none" stroke="#E8EFEA" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><circle cx="-1.5" cy="-1.5" r="6.5"/><path d="M3.5 3.5L8.5 8.5"/></g>
+<g transform="translate(357 32)" fill="none" stroke="#E8EFEA" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><circle r="4.6"/><path d="M0 -10v2 M0 8v2 M-10 0h2 M8 0h2 M-7 -7l1.5 1.5 M5.5 5.5L7 7 M-7 7l1.5 -1.5 M5.5 -5.5L7 -7"/></g>
+<path d="M20 64L370 64" stroke="#36453F" stroke-width="1"/>
+<g transform="translate(29 101)" fill="none" stroke="#83D8B8" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M8 0H-7M-1 -6L-7 0L-1 6"/></g>
+<text x="48" y="106" font-size="14" fill="#83D8B8">全部文章</text>
+<text x="20" y="163" font-size="28" fill="#E8EFEA" font-weight="700" font-family="'Songti SC','STSong','SimSun','Noto Serif CJK SC',serif">给半年后的自己写笔记</text>
+<text x="20" y="200" font-size="14" fill="#A7BAB1">2026 年 11 月 8 日</text>
+<text x="160" y="200" font-size="14" fill="#A7BAB1">·</text>
+<text x="180" y="200" font-size="14" fill="#83D8B8"># 写作</text>
+<text x="242" y="200" font-size="14" fill="#83D8B8"># 笔记</text>
+<path d="M20 225L370 225" stroke="#36453F" stroke-width="1"/>
+<g transform="translate(30 251)" fill="none" stroke="#83D8B8" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M-8 -6h16M-8 0h16M-8 6h10"/></g>
+<text x="54" y="256" font-size="15" fill="#E8EFEA" font-weight="500">本文目录</text>
+<g transform="translate(355 251)" fill="none" stroke="#A7BAB1" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M-6 -3L0 3L6 -3"/></g>
+<path d="M20 277L370 277" stroke="#36453F" stroke-width="1"/>
+<text x="20" y="318" font-size="17" fill="#E8EFEA">上周翻到三月的笔记，里面只写了「把图片</text>
+<text x="20" y="348.6" font-size="17" fill="#E8EFEA">宽度改成 720」。我盯着这个数字想了半天。</text>
+<text x="20" y="379.2" font-size="17" fill="#E8EFEA">它指的是原图宽度、页面里的显示宽度，还是</text>
+<text x="20" y="409.8" font-size="17" fill="#E8EFEA">导出时的尺寸？</text>
+<text x="20" y="457" font-size="17" fill="#E8EFEA">我重新打开那篇文章，一张照片还没加载完，</text>
+<text x="20" y="487.6" font-size="17" fill="#E8EFEA">答案就想起来了。</text>
+<text x="20" y="548" font-size="23" fill="#E8EFEA" font-weight="700" font-family="'Songti SC','STSong','SimSun','Noto Serif CJK SC',serif">先写下遇到的问题</text>
+<text x="20" y="591" font-size="17" fill="#E8EFEA">那天我在地铁上点开自己的博客，等了两站，</text>
+<text x="20" y="621.6" font-size="17" fill="#E8EFEA">照片还只露出一截天空。回家查了一下，才发</text>
+<text x="20" y="652.2" font-size="17" fill="#E8EFEA">现手机一直在下载相机里的原图。我给旧笔记</text>
+<text x="20" y="682.8" font-size="17" fill="#E8EFEA">补上了两行。</text>
+<rect x="20" y="708" width="350" height="136" rx="0" fill="#22332D"/>
+<path d="M21.5 708L21.5 844" stroke="#83D8B8" stroke-width="3"/>
+<text x="39" y="741" font-size="17" fill="#E8EFEA">页面上照片最宽只显示 720 像素，原图</text>
+<text x="39" y="771.6" font-size="17" fill="#E8EFEA">却有 4000 像素宽。</text>
+<text x="39" y="802.2" font-size="17" fill="#E8EFEA">保留原图，另外生成几种尺寸，让浏</text>
+<text x="39" y="832.8" font-size="17" fill="#E8EFEA">览器按需选择。</text>
+</g>
+</svg>
