@@ -45,7 +45,7 @@ const ui = new Map(
 )
 ui.set('/', String(ui.get('/index.html')).replace('ADMIN_SESSION', session))
 ui.delete('/index.html')
-ui.set('/book.svg', await readFile(join(root, 'public/favicon/book.svg')))
+ui.set('/xingyuan.svg', await readFile(join(root, 'public/favicon/xingyuan.svg')))
 
 const articles = createArticleService({ root, stateDir })
 const settings = createSettingsService({ root, stateDir })
@@ -209,7 +209,7 @@ server.on('error', (err) => {
 })
 server.listen(port, host, async () => {
   previews = await createPreviewHosts(stateDir, origin)
-  console.log('页边集 · 本地博客管理  ' + origin + '/')
+  console.log('行远集 · 本地博客管理  ' + origin + '/')
 })
 async function end() {
   server.close()

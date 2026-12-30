@@ -7,8 +7,10 @@ import type {
 } from "./types/config";
 import { LinkPreset } from "./types/config";
 
+export const siteLogo = "/favicon/xingyuan.svg";
+
 export const siteConfig: SiteConfig = {
-	title: "页边集",
+	title: "行远集",
 	subtitle: "技术笔记与生活随笔",
 	lang: "zh_CN",
 	themeColor: {
@@ -38,7 +40,7 @@ export const siteConfig: SiteConfig = {
 		enable: true,
 		depth: 2,
 	},
-	favicon: [{ src: "/favicon/book.svg", sizes: "any" }],
+	favicon: [{ src: siteLogo, sizes: "any" }],
 };
 
 export const navBarConfig: NavBarConfig = {
@@ -47,7 +49,7 @@ export const navBarConfig: NavBarConfig = {
 
 export const profileConfig: ProfileConfig = {
 	avatar: "/images/lotus-portrait.webp",
-	name: "页边集",
+	name: "行远集",
 	bio: "写程序，也写生活。记下项目里的取舍、读过的书和走过的路。",
 	links: [],
 };

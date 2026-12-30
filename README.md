@@ -1,10 +1,10 @@
-# 页边集 · Fuwari 个人博客
+# 行远集 · Fuwari 个人博客
 
 基于 [Fuwari](https://github.com/saicaca/fuwari) 和 Astro 的中文静态博客。首页可以切换网格和列表，读者可在「专栏」按顺序读完一个主题。访客可以切换明暗模式和主题色，按年份浏览归档，或用 Pagefind 搜索文章。
 
 [访问博客](https://luohuiiqng.github.io/) · [订阅 RSS](https://luohuiiqng.github.io/rss.xml) · [文章归档](https://luohuiiqng.github.io/archive/)
 
-「页边集」采用[荷叶少女系列插画](docs/illustrations.md)。首页轮播「荷塘听雨」「樱花来信」和「湖畔流萤」，同一位女孩也出现在头像和三篇文章的封面里。首页用[三张场景插画](docs/journal-artwork.md)区分这三篇文章。
+「行远集」采用[荷叶少女系列插画](docs/illustrations.md)。首页轮播「荷塘听雨」「樱花来信」和「湖畔流萤」，同一位女孩也出现在头像和三篇文章的封面里。首页用[三张场景插画](docs/journal-artwork.md)区分这三篇文章。
 
 [![Fuwari 中文版桌面首页](docs/preview/home.png)](docs/preview/home.png)
 
