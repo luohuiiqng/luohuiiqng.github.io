@@ -270,8 +270,17 @@ function initCustomScrollbar() {
 function pageState() {
     const path = window.location.pathname;
     document.body.classList.toggle("lg:is-home", pathsEqual(path, url("/")));
-    for (const link of document.querySelectorAll<HTMLAnchorElement>("#navbar nav a")) {
-        if (pathsEqual(link.pathname, path) || (link.pathname === url("/series/") && path.startsWith(link.pathname))) link.setAttribute("aria-current","page");
+    for (const link of document.querySelectorAll<HTMLAnchorElement>("#navbar .primary a")) {
+        if (link.origin === location.origin && (pathsEqual(link.pathname, path) ||
+            (link.pathname === url("/series/") && path.startsWith(link.pathname)))) link.setAttribute("aria-current","page");
+        else link.removeAttribute("aria-current");
+    }
+    const filter = new URLSearchParams(location.search);
+    for (const link of document.querySelectorAll<HTMLAnchorElement>("#navbar .topics a")) {
+        const query = new URLSearchParams(link.search);
+        const matches = query.has("uncategorized") ? !!filter.get("uncategorized") :
+            filter.getAll("category").includes(link.dataset.topic || "");
+        if (pathsEqual(link.pathname,path) && matches) link.setAttribute("aria-current","true");
         else link.removeAttribute("aria-current");
     }
     closeNavigationPanels();
@@ -297,8 +306,12 @@ if (!document.documentElement.hasAttribute("data-journal")) {
     document.documentElement.setAttribute("data-journal", "");
     document.addEventListener("keydown", shortcut);
     window.addEventListener("scroll", onScroll, {passive: true});
-    document.getElementById("return-top")?.addEventListener("click", () =>
-        window.scrollTo({top:0,behavior:matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth"}));
+    document.getElementById("return-top")?.addEventListener("click", () => {
+        // Use the same scroll controller as the section links so a jump can be interrupted.
+        const animate = !matchMedia("(prefers-reduced-motion: reduce)").matches;
+        if (window.swup?.scrollTo) window.swup.scrollTo(0, animate);
+        else window.scrollTo({ top: 0, behavior: animate ? "smooth" : "auto" });
+    });
     loadTheme();
     loadHue();
     pageState();

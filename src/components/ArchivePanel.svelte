@@ -73,15 +73,21 @@ function byYear(posts: PostForList[]) {
 	</div>
 	{#each years as [year, posts]}
 		<section aria-label={year + ' 年'}>
-			<h2>{year}</h2>
+			<h2>{year}<small>{posts.length} 篇</small></h2>
 			<ol>
 				{#each posts as post}
 					{@const date = formatDateToYYYYMMDD(post.data.published)}
 					<li>
 						<a class="entry" href={getPostUrlBySlug(post.slug)} aria-label={post.data.title}>
 							<time datetime={date}>{date.slice(5).replace("-", ".")}</time>
-							<span>{post.data.title}</span>
-							<small>{post.data.category || other}</small>
+							{#if post.cover}
+								<img src={post.cover} width="140" height="84" loading="lazy" alt="" />
+							{/if}
+							<span class="info">
+								<strong>{post.data.title}</strong>
+								{#if post.data.description}<span class="excerpt">{post.data.description}</span>{/if}
+							</span>
+							<small data-topic={post.data.category || other}>{post.data.category || other}</small>
 							<svg width="18" height="18" viewBox="0 0 20 20" aria-hidden="true"><path d="M3 10h14m-6-6 6 6-6 6" /></svg>
 						</a>
 					</li>
@@ -100,12 +106,12 @@ function byYear(posts: PostForList[]) {
 </div>
 
 <style>
-	.archive { max-width: 56rem; margin: clamp(2rem, 6vw, 5rem) auto 6rem; color: var(--ink); }
+	.archive { padding-top: 6px; color: var(--ink); }
 	header { display: flex; align-items: baseline; gap: 1.15rem; }
 	h1, h2 { font-family: var(--serif); font-weight: 600; line-height: 1.25; }
 	h1 { font-size: clamp(2rem, 3.2vw, 2.65rem); letter-spacing: .06em; }
 	header p, .filters, small { font-size: .9rem; color: var(--muted); }
-	.filters { position: relative; margin-top: 2.2rem; padding-bottom: 1rem; border-bottom: 1px solid var(--rule); }
+	.filters { position: relative; margin-top: 1.75rem; padding-bottom: 1rem; border-bottom: 1px solid var(--rule); }
 	nav, summary { display: flex; align-items: center; gap: .45rem; }
 	nav { flex-wrap: wrap; padding-right: 5.4rem; }
 	nav a, summary { padding: .5rem .95rem; border-radius: 1.4rem; line-height: 1.4; overflow-wrap: anywhere; }
@@ -117,26 +123,70 @@ function byYear(posts: PostForList[]) {
 	svg { fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
 	details[open] .chevron { transform: rotate(180deg); }
 	details nav { margin-top: .8rem; padding: 0; gap: .2rem; font-size: .86rem; }
-	section { display: grid; grid-template-columns: 20% minmax(0, 1fr); margin-top: 2.25rem; }
-	h2 { padding-top: .82rem; font-size: 2.15rem; color: var(--accent); }
-	li + li { border-top: 1px solid var(--rule); }
-	.entry { display: grid; align-items: center; gap: 1rem; grid-template-columns: 4rem 1fr auto auto; padding: 1.28rem 0; }
-	.entry span { color: var(--ink); font-size: 1.12rem; font-weight: 550; line-height: 1.7; }
-	.entry span, small { overflow-wrap: anywhere; }
-	time, .entry svg { color: var(--muted); }
-	time { font-size: .95rem; letter-spacing: .04em; font-variant-numeric: tabular-nums; }
-	.entry svg { transition: transform .2s; }
-	.entry:hover span, .entry:focus-visible span, .entry:hover svg { color: var(--accent); }
+	section { margin-top: 2rem; }
+	h2 { display: flex; align-items: baseline; gap: 1rem; font-size: 2.1rem; color: var(--accent); }
+	h2 small { font: 400 .85rem/1.3 var(--sans); }
+	ol { margin-top: .25rem; }
+	li { position: relative; padding-left: 1.75rem; }
+	li::before { content: ""; position: absolute; left: 5px; top: 0; bottom: 0; width: 1px; background: var(--rule); }
+	li:first-child::before { top: 50%; }
+	li:last-child::before { bottom: 50%; }
+	li::after {
+		content: "";
+		position: absolute;
+		top: 50%;
+		left: 1px;
+		transform: translateY(-50%);
+		width: 9px;
+		height: 9px;
+		border-radius: 50%;
+		background: var(--paper);
+		border: 2px solid var(--accent);
+		pointer-events: none;
+	}
+	li:hover::after { background: var(--accent); }
+	li + li .entry { border-top: 1px solid var(--rule); }
+	.entry {
+		display: flex;
+		align-items: center;
+		gap: clamp(1rem, 2cqw, 2.4rem);
+		padding: 1.4rem 0;
+		color: var(--muted);
+	}
+	time { flex: none; min-width: 3.25rem; font-size: 1rem; letter-spacing: .03em; font-variant-numeric: tabular-nums; }
+	img { flex: none; width: clamp(110px, 13cqw, 172px); height: auto; aspect-ratio: 5 / 3; object-fit: cover; border-radius: 11px; }
+	.info { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+	strong { display: block; color: var(--ink); font-size: 1.22rem; font-weight: 600; line-height: 1.6; }
+	.excerpt { display: block; margin-top: .4rem; font-size: .92rem; white-space: nowrap; text-overflow: ellipsis; overflow: hidden; }
+	.entry small { display: flex; align-items: center; gap: .5rem; max-width: 19%; overflow-wrap: anywhere; }
+	.entry small::before { content: ""; flex: none; width: 7px; height: 7px; border-radius: 50%; background: var(--spot,var(--accent)); }
+	.entry svg { flex: none; transition: transform .2s; }
+	.entry:is(:hover,:focus-visible) :is(strong,svg) { color: var(--accent); }
 	.entry:hover svg { transform: translateX(.2rem); }
 	.empty { color: var(--muted); margin-top: 3rem; }
-	@media (max-width: 680px) {
+	@media (max-width: 1023px) { .archive { padding-top: 22px; } }
+	@media (max-width: 720px) {
 		.filters { margin-top: 1.5rem; font-size: .86rem; }
 		nav { padding-right: 4.45rem; gap: .15rem; }
 		nav a { padding-inline: .65rem; }
-		section { display: block; margin-top: 1.45rem; }
-		h2 { font-size: 1.8rem; padding: 0 0 .3rem; }
-		.entry { grid-template-columns: 3.25rem 1fr auto; gap: .65rem; padding: 1rem 0; }
-		.entry span { font-size: 1.08rem; }
-		.entry small { display: none; }
+		section { margin-top: 1.45rem; }
+		h2 { font-size: 1.8rem; }
+		li { padding-left: 1.2rem; }
+		.entry { gap: .8rem; padding: 1.1rem 0; }
+		.entry small, .entry svg { display: none; }
+		strong { font-size: 1.08rem; }
+		img { width: 22%; max-width: 6rem; border-radius: 8px; }
+		time { font-size: .88rem; min-width: 0; }
+	}
+	@media (max-width: 540px) {
+		.archive { position: relative; }
+		.filters { position: static; }
+		nav { padding-right: 0; }
+		summary { top: 22px; right: 0; }
+		header { gap: .8rem; }
+		.entry { display: grid; grid-template-columns: minmax(0,1fr) auto; gap: .3rem .8rem; }
+		.entry img { grid-area: 1 / 2 / 3 / 3; width: 22vw; aspect-ratio: 1.4; }
+		.info { grid-column: 1; }
+		.excerpt { display: none; }
 	}
 </style>

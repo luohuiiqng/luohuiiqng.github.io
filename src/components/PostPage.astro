@@ -42,13 +42,13 @@ const categories = [...new Set(articles.map(p => p.data.category || "未分类")
 <style>
     journal-feed {display:block}
     .section-head{display:flex;align-items:center;gap:24px;margin:44px 0 24px}
-    h2{display:flex;align-items:center;gap:10px;font-size:25px;font-weight:700;line-height:1.3;letter-spacing:.04em}
+    h2{flex:none;display:flex;align-items:center;gap:10px;font-size:25px;font-weight:700;line-height:1.3;letter-spacing:.04em}
     h2 svg{width:22px;color:var(--accent);transform:translateY(-3px) rotate(9deg)}
     .view,.filters{display:flex;align-items:center;gap:4px;color:var(--muted)}
-    .filters{margin-left:auto;font-size:14px;order:1}
+    .filters{margin-left:auto;font-size:14px;order:1;min-width:0;overflow-x:auto;scrollbar-width:none}
     .filters button,.filters a{padding:7px 15px;border-radius:30px;white-space:nowrap}
     .filters [aria-pressed="true"]{color:var(--accent);background:var(--tint);font-weight:600;}
-    .view{order:2;gap:5px}
+    .view{flex:none;order:2;gap:5px}
     .view::before {height:20px;width:1px;background:var(--rule);content:"";margin-right:12px}
     .view button{display:grid;place-items:center;width:33px;height:34px;border-radius:8px}
     button,.filters a{transition:color .2s,background .2s}
@@ -56,20 +56,21 @@ const categories = [...new Set(articles.map(p => p.data.category || "未分类")
     .view button:hover{background:var(--tint)}
     .posts {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:48px 27px}
     [data-mode="list"] .posts{grid-template-columns:1fr;gap:0;}
-    @media(max-width:970px){
+    @container journal (min-width:1550px){.posts{grid-template-columns:repeat(auto-fit,minmax(340px,1fr))}}
+    @container journal (max-width:930px){
         .section-head{gap:8px;margin:34px 0 20px}
         .filters button,.filters a{padding-inline:11px}
         .posts{gap:35px 18px}
         h2{font-size:22px;gap:7px}
     }
-    @media(max-width:899px){.posts{grid-template-columns:repeat(2,minmax(0,1fr))}}
-    @media(max-width:760px){
+    @container journal (max-width:850px){.posts{grid-template-columns:repeat(2,minmax(0,1fr))}}
+    @container journal (max-width:690px){
         .section-head{flex-wrap:wrap;justify-content:space-between;margin:28px 0 17px;gap:13px}
         .view{order:0}
         .view::before{display:none}
         .filters{overflow-x:auto;scrollbar-width:none;margin:0;width:100%;font-size:13.5px;gap:5px}
         .filters button,.filters a{padding:6px 11px}
     }
-    @media(max-width:540px){.posts{grid-template-columns:1fr;gap:32px}}
-    @media(max-width:380px){.filters{gap:2px;font-size:13px}.filters button,.filters a{padding-inline:8px}}
+    @container journal (max-width:500px){.posts{grid-template-columns:1fr;gap:32px}}
+    @container journal (max-width:355px){.filters{gap:2px;font-size:13px}.filters button,.filters a{padding-inline:8px}}
 </style>

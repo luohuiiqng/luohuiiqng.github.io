@@ -19,6 +19,7 @@ import { Icon } from "astro-icon/components";
     .feed svg{font-size:18px}
     .credit{margin-right:auto}
     a:hover{color:var(--accent)}
+    @media(min-width:1024px){.feed,.owner img{display:none}}
     @media(max-width:680px){footer{gap:14px;font-size:12px;margin-top:42px}.owner{margin-right:auto}.credit{display:none}}
     @media(max-width:360px){footer .owner img{display:none}}
 </style>

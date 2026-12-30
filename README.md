@@ -1,6 +1,6 @@
 # 行远集 · Fuwari 个人博客
 
-基于 [Fuwari](https://github.com/saicaca/fuwari) 和 Astro 的中文静态博客。首页可以切换网格和列表，读者可在「专栏」按顺序读完一个主题。访客可以切换明暗模式和主题色，按年份浏览归档，或用 Pagefind 搜索文章。
+基于 [Fuwari](https://github.com/saicaca/fuwari) 和 Astro 的中文静态博客。桌面端左侧常驻导航、搜索和分类，右侧展示内容。手机端采用折叠菜单。首页可以切换网格和列表，读者可在「专栏」按顺序读完一个主题。访客可以切换明暗模式和主题色，按年份浏览归档，或用 Pagefind 搜索文章。
 
 [访问博客](https://luohuiiqng.github.io/) · [订阅 RSS](https://luohuiiqng.github.io/rss.xml) · [文章归档](https://luohuiiqng.github.io/archive/)
 
@@ -8,7 +8,7 @@
 
 [![Fuwari 中文版桌面首页](docs/preview/home.png)](docs/preview/home.png)
 
-[手机首页](docs/preview/mobile.png) · [桌面阅读页](docs/preview/reading.png) · [手机深色阅读](docs/preview/reading-dark.png)
+[手机首页](docs/preview/mobile.png) · [归档时间线](docs/preview/archive.png) · [桌面阅读页](docs/preview/reading.png) · [手机深色阅读](docs/preview/reading-dark.png)
 
 ## 本地运行
 

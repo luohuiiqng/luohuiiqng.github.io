@@ -36,9 +36,7 @@ const cover=storyImage(image);
 </article>
 
 <style>
-    article{min-width:0;position:relative;--spot:var(--accent)}
-    article[data-story="技术笔记"]{--spot:#738acb}
-    article[data-story="生活随笔"]{--spot:#da8759}
+    article{min-width:0;position:relative;}
     article[hidden]{display:none!important}
     .art{display:grid;place-items:center;overflow:hidden;aspect-ratio:1.83;border-radius:16px;background:var(--tint);color:var(--accent);font-size:46px;}
     .art :global(img){transition:transform .55s cubic-bezier(.23,.68,.29,1)}
@@ -50,9 +48,9 @@ const cover=storyImage(image);
     .detail{padding:19px 2px 0}
     .meta,.meta a,.meta span{display:flex;align-items:center;}
     .meta{gap:13px;flex-wrap:wrap;font-size:13px;color:var(--muted);letter-spacing:.02em;font-variant-numeric:tabular-nums;}
-    .meta a{color:color-mix(in srgb,var(--spot) 78%, var(--ink));font-weight:550;gap:7px}
-    :global(.dark) .meta a{color:color-mix(in srgb,var(--spot) 54%, var(--ink))}
-    .meta i{height:7px;width:7px;border-radius:50%;background:var(--spot)}
+    .meta a{color:color-mix(in srgb,var(--spot,var(--accent)) 78%, var(--ink));font-weight:550;gap:7px}
+    :global(.dark) .meta a{color:color-mix(in srgb,var(--spot,var(--accent)) 54%, var(--ink))}
+    .meta i{height:7px;width:7px;border-radius:50%;background:var(--spot,var(--accent))}
     time{border-left:1px solid var(--rule);padding-left:13px;line-height:1}
     .meta span::before{content:"";width:3px;height:3px;border-radius:50%;background:currentColor;opacity:.65;margin-right:13px}
     h3{font-weight:650;font-size:clamp(19px,1.6vw,22px);letter-spacing:.01em;line-height:1.48;margin-top:9px;text-wrap:balance;}
@@ -62,12 +60,12 @@ const cover=storyImage(image);
     :global([data-mode="list"]) article{display:flex;align-items:center;gap:32px;padding:25px 0;border-top:1px solid var(--rule)}
     :global([data-mode="list"]) .art{width:24%;min-width:180px;flex-shrink:0}
     :global([data-mode="list"]) .detail{padding:0}
-    @media(max-width:1050px){
+    @container journal (max-width:1040px){
         .meta{gap:9px;font-size:12px}
         .meta span::before{margin-right:9px}
         time{padding-left:9px}
     }
-    @media(max-width:760px){
+    @container journal (max-width:680px){
         .art{border-radius:13px}.detail{padding-top:14px}.meta{font-size:13px}
         h3{font-size:20px;margin-top:6px}p{margin-top:5px;font-size:14px}
         :global([data-mode="list"]) article{gap:15px;padding-block:20px}

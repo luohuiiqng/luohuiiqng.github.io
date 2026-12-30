@@ -2,7 +2,10 @@ import { type CollectionEntry, getCollection } from "astro:content";
 import I18nKey from "@i18n/i18nKey";
 import { i18n } from "@i18n/translation";
 import { formatDateToYYYYMMDD } from "@utils/date-utils";
-import { getCategoryUrl } from "@utils/url-utils";
+import { getCategoryUrl, getDir } from "@utils/url-utils";
+import { getImage } from "astro:assets";
+import { imageSource } from "./image-source";
+import { storyImage } from "./series";
 
 const buildDay = formatDateToYYYYMMDD(new Date());
 
@@ -46,12 +49,19 @@ export async function getSortedPosts() {
 
 export type PostForList = {
 	slug: string;
-	data: CollectionEntry<"posts">["data"];
+	data: Pick<CollectionEntry<"posts">["data"], "title" | "category" | "published" | "tags" | "description">;
+	cover: string;
 };
 
 export async function getSortedPostsList(): Promise<PostForList[]> {
 	const posts = await getRawSortedPosts();
-	return posts.map(({ slug, data }) => ({ slug, data }));
+	return Promise.all(posts.map(async ({ id, slug, data }) => {
+		const { title, category, published, tags, description, image } = data;
+		const src = image && await imageSource(storyImage(image), "content/posts/" + getDir(id));
+		const cover = typeof src === "string" ? src :
+			(await getImage({ src, width: Math.min(src.width, 360), quality: 82 })).src;
+		return { slug, data: { title, category, published, tags, description }, cover };
+	}));
 }
 
 export type Tag = {

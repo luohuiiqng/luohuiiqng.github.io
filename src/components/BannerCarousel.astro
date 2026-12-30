@@ -55,7 +55,7 @@ const subtitle = heading === siteConfig.title ? profileConfig.bio : tail.join("ã
 </section>
 <style>
     #banner { --gutter:5.4%; width:100%;position:relative;isolation:isolate;overflow:hidden;background:#224e4d;border-radius:24px; color:white;touch-action:pan-y pinch-zoom;
-        height:clamp(312px,28.5vw,370px); }
+        height:clamp(295px,31cqw,570px); }
     .scene,.scene img,.scene::after {position:absolute;inset:0;width:100%;height:100%;pointer-events:none;user-select:none;}
     .scene {--shift:16%;--shade:8 45 45;opacity:0;transition:opacity .95s ease; }
     .scene:nth-child(2){--shift:15%;--shade:60 35 51}
@@ -63,7 +63,7 @@ const subtitle = heading === siteConfig.title ? profileConfig.bio : tail.join("ã
     .scene[aria-hidden="false"] {opacity:1;}
     .scene img {object-fit:cover}
     .scene .wash {width:100%;object-position:right center;filter:blur(2.5px);transform:scale(1.09) translateX(-54%)}
-    @media(min-width:721px) {
+    @container journal (min-width:661px) {
         .scene:first-child .wash{object-position:left center;transform:scale(1.1);filter:blur(3px)}
         .scene:nth-child(2)::after{background:linear-gradient(90deg,rgb(var(--shade) / .8),rgb(var(--shade) / .64) 31%,transparent 64%),linear-gradient(0deg,#28142730,transparent 26%);}
     }
@@ -71,8 +71,8 @@ const subtitle = heading === siteConfig.title ? profileConfig.bio : tail.join("ã
     .scene::after {content:"";background:linear-gradient(90deg,rgb(var(--shade) / .78) 0%,rgb(var(--shade) / .65) 28%,rgb(var(--shade) / .25) 49%,transparent 64%),linear-gradient(0deg,#05162039,transparent 30%);}
     .intro {position:absolute;top:43%;left:var(--gutter);transform:translateY(-50%);text-shadow:0 2px 10px #10292730}
     .flight {width:120px;margin:0 0 17px 1px;opacity:.95}
-    .heading {font-family:var(--serif);font-weight:800;font-size:clamp(34px,3.5vw,48px);line-height:1.32;letter-spacing:.065em}
-    .lede {font-size:clamp(14px,1.2vw,16px);letter-spacing:.063em;margin-top:15px;color:#fffffff5}
+    .heading {font-family:var(--serif);font-weight:800;font-size:clamp(34px,4.1cqw,58px);line-height:1.32;letter-spacing:.065em}
+    .lede {font-size:clamp(14px,1.42cqw,18px);letter-spacing:.063em;margin-top:15px;color:#fffffff5}
     .controls{position:absolute;bottom:7.8%;left:var(--gutter);right:3%;display:flex;justify-content:space-between;align-items:center;pointer-events:none;}
     .controls[hidden]{display:none}
     .arrows,.pager,.bars,button{display:flex;align-items:center;justify-content:center;pointer-events:auto}
@@ -89,20 +89,20 @@ const subtitle = heading === siteConfig.title ? profileConfig.bio : tail.join("ã
     [data-pause] :global(.play), [data-paused] :global(.pause) { display:none }
     [data-paused] :global(.play){ display:block }
     #banner-credit{position:absolute;right:4%;top:6%;font-size:12px}
-    @media(max-width:970px){
-        .intro{top:42%}.heading{font-size:clamp(26px,3.7vw,35px)}.lede{font-size:14px;letter-spacing:.02em}
-        #banner{height:clamp(270px,34vw,315px);border-radius:19px}
+    @container journal (max-width:920px){
+        .intro{top:42%}.heading{font-size:clamp(26px,3.7cqw,35px)}.lede{font-size:14px;letter-spacing:.02em}
+        #banner{height:clamp(270px,34cqw,315px);border-radius:19px}
         .flight{width:95px;margin-bottom:11px}
     }
-    @media(max-width:720px) {
-        #banner{height:clamp(300px,77vw,380px);border-radius:18px;--gutter:6%}
+    @container journal (max-width:660px) {
+        #banner{height:clamp(300px,84cqw,380px);border-radius:18px;--gutter:6%}
         .scene .portrait{left:0;mask-image:linear-gradient(#000 85%,transparent);object-fit:cover;height:87%;}
         .scene .wash{width:100%;transform:scale(1.2)}
         .scene::after{background:linear-gradient(0deg,rgb(var(--shade) / .98),rgb(var(--shade) / .8) 21%,rgb(var(--shade) / .43) 35%,transparent 53%)}
         .intro{top:auto;bottom:65px;transform:none}
         .flight{display:none}
-        .heading{font-size:clamp(23px,6.8vw,31px);letter-spacing:.04em;}
-        .lede{font-size:clamp(11.5px,3.2vw,14px);margin-top:6px;letter-spacing:0}
+        .heading{font-size:clamp(22px,7.1cqw,31px);letter-spacing:.04em;}
+        .lede{font-size:clamp(11.5px,3.45cqw,14px);margin-top:6px;letter-spacing:0}
         .controls{bottom:13px;right:4.7%}
         .arrows{gap:8px}.arrows button{width:35px;height:35px;font-size:23px}
         .pager{gap:8px;font-size:12px}[data-dot]{width:24px}
