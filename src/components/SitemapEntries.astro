@@ -1,0 +1,34 @@
+---
+import { formatDateToYYYYMMDD } from "@utils/date-utils";
+import { chapterNumber, type SeriesBook } from "@utils/series";
+import { getPostUrlBySlug } from "@utils/url-utils";
+
+interface Props {
+    articles: SeriesBook["chapters"];
+    view: "series" | "category" | "year";
+    offset?: number;
+}
+const { articles, view, offset = 0 } = Astro.props;
+---
+<ol start={offset + 1}>
+    {articles.map(({slug, data}, i) => {
+        const date = formatDateToYYYYMMDD(data.published);
+        return (
+            <li>
+                <a href={getPostUrlBySlug(slug)}>
+                    {view === "series" && data.series
+                        ? <span class="number">{chapterNumber(offset + i)}</span>
+                        : <time datetime={date}>{(view === "year" ? date.slice(5) : date).replaceAll("-", ".")}</time>}
+                    <span>{data.title}</span>
+                </a>
+            </li>
+        );
+    })}
+</ol>
+<style>
+    a { display:flex;align-items:baseline;padding:10px 0;gap:15px;font-size:16px;line-height:1.65;overflow-wrap:anywhere; }
+    a:hover { color:var(--accent); }
+    .number, time { flex:none; font-size:14px; font-variant-numeric:tabular-nums; color:var(--muted); }
+    .number { color:color-mix(in srgb,var(--mark) 70%,var(--ink)); font-weight:550; }
+    @container journal (max-width:670px) { a { font-size:15px; } }
+</style>

@@ -26,7 +26,7 @@ $: isFiltered = !!(tags.length || selected.length || uncategorized);
 $: entries = sortedPosts.filter(({ data }) =>
 	(!tags.length || data.tags.some((t) => tags.includes(t))) &&
 	(!selected.length || (data.category && selected.includes(data.category))) &&
-	(!uncategorized || !data.category)
+	(!uncategorized || !data.category || data.category === other)
 );
 $: years = byYear(entries);
 

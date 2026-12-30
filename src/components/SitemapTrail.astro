@@ -1,0 +1,128 @@
+---
+import { Icon } from "astro-icon/components";
+import { LinkPresets } from "@/constants/link-presets";
+import { LinkPreset } from "@/types/config";
+import { url } from "@utils/url-utils";
+
+// Icon centres and the dotted trail use the same 1000 × 250 coordinate space.
+const stops = [
+    { page: LinkPreset.Home, icon: "home-outline-rounded", x: 125, y: 98 },
+    { page: LinkPreset.Series, icon: "auto-stories-outline-rounded", x: 375, y: 67 },
+    { page: LinkPreset.Archive, icon: "inventory-2-outline-rounded", x: 625, y: 102 },
+    { page: LinkPreset.About, icon: "person-outline-rounded", x: 875, y: 70 },
+];
+---
+<nav class="trail" aria-label="站点导航">
+    <div class="sun" aria-hidden="true"></div>
+    <svg class="panorama" viewBox="0 0 1000 250" preserveAspectRatio="none" aria-hidden="true">
+        <defs>
+            <linearGradient id="map-mist" x1="0" y1="0" x2="0" y2="1">
+                <stop stop-color="currentColor"/>
+                <stop offset="1" stop-color="currentColor" stop-opacity=".03"/>
+            </linearGradient>
+            <linearGradient id="map-water" x1="0" y1="0" x2="0" y2="1">
+                <stop stop-color="currentColor" stop-opacity="0"/>
+                <stop offset="1" stop-color="currentColor" stop-opacity=".25"/>
+            </linearGradient>
+            <path id="map-pine" d="M0 0l-3 10 1-1-3 6 2-1-4 8 3-1-5 7 8-1v4h2v-4l8 1-5-7 3 1-4-8 2 1-3-6 1 1Z"/>
+            <path id="map-bird" d="M0 2q6-1 11 4Q15 0 23 0q-6 2-11 10Q8 5 0 2Z"/>
+        </defs>
+        <g fill="none" stroke="currentColor" stroke-linecap="round" opacity=".11">
+            <path d="M-10 32h83m-56 6h21m423 17h59m-12-5h35m200 40h63m-15-5h31m94 21h111"/>
+        </g>
+        <g fill="currentColor" opacity=".61">
+            <use href="#map-bird" transform="translate(211 52) scale(.74) rotate(-11)"/>
+            <use href="#map-bird" transform="translate(236 44) scale(.47) rotate(9)"/>
+            <use href="#map-bird" transform="translate(242 60) scale(.35)"/>
+        </g>
+        <g fill="url(#map-mist)">
+            <path opacity=".2" d="M0 97 30 109 53 106 93 132 118 147 142 149 187 119 208 125 242 110 273 89 284 94 300 90 340 122 356 139 407 131 457 150 517 120 561 155 614 167 664 150 706 139 733 126 766 121 796 93 812 109 834 143 881 128 938 108 976 83 1000 78V206H0Z"/>
+            <path opacity=".26" d="M0 86 24 76 40 85 67 115 90 125 130 174 183 155 231 135 255 127 280 116 304 125 347 154 396 160 450 142 457 144 487 125 529 144 595 176 647 183 711 154 740 127 767 113 813 145 832 151 866 144 892 129 928 121 941 115 972 108 1000 84V210H0Z"/>
+            <path opacity=".42" d="M0 107 32 104 63 128 83 136 103 164 140 170 169 166 192 161 215 142 238 147 258 158 293 144 327 150 360 159 389 166 411 164 455 170 489 158 513 161 544 177 599 190 652 191 701 180 742 154 778 148 795 153 823 157 855 170 880 181 904 165 921 138 946 130 983 98 1000 86V219H0Z"/>
+            <path opacity=".54" d="M0 119 30 113 53 142 76 149 94 169 128 178 166 179 198 181 230 173 249 167 270 173 301 164 330 170 360 184 415 181 468 197 489 202 530 210H0ZM1000 77 967 111 940 141 922 153 908 174 873 186 841 190 827 188 790 174 765 165 741 175 729 176 699 191 649 197 599 202 575 209H1000Z"/>
+        </g>
+        <path fill="url(#map-water)" d="M0 197H1000V250H0Z"/>
+        <g fill="currentColor">
+            <path opacity=".43" d="M0 147Q42 144 75 174L111 192 174 196 197 192Q235 175 283 188L336 198 403 206 284 209 388 215 0 229ZM1000 134Q967 144 954 159L941 165Q922 185 887 197L840 199 803 193 790 196 733 197 680 205 728 206 642 211 827 215 1000 207Z"/>
+            <path opacity=".63" d="M0 169 34 166 86 184Q123 198 151 197L195 197 233 205 320 214 219 219 308 223 0 250ZM1000 153Q967 171 933 181L896 202 837 207 811 211 743 217 863 222 1000 216Z"/>
+            <path opacity=".32" d="m357 221 135-2-38 3Zm128-9 59-1-25 2Zm115 16 177-4-89 5Zm-329 12 202-7-32 4Zm140 7 165-6-55 5Zm307-44 71-2-21 4Z"/>
+            <g opacity=".75">
+                <use href="#map-pine" transform="translate(69 169) scale(.9)"/>
+                <use href="#map-pine" transform="translate(83 174) scale(.94)"/>
+                <use href="#map-pine" transform="translate(97 188) scale(.65)"/>
+                <use href="#map-pine" transform="translate(902 190) scale(.8)"/>
+                <use href="#map-pine" transform="translate(914 180) scale(1)"/>
+                <use href="#map-pine" transform="translate(928 172) scale(1.18)"/>
+            </g>
+        </g>
+        <g class="shore" fill="currentColor">
+            <path opacity=".86" d="M0 176 31 185 63 191 90 204 128 207 157 217 194 220 247 229 151 234 289 250H0ZM1000 161 967 177 949 199 919 206 890 215 848 220 798 230 901 232 747 250H1000Z"/>
+            <path d="M0 195 32 200 55 207 68 215 102 220 132 234 180 242 147 245 192 250H0ZM1000 197 962 205 945 213 905 227 869 230 909 233 824 250H1000Z"/>
+            <use href="#map-pine" transform="translate(9 107) scale(3)"/>
+            <use href="#map-pine" transform="translate(31 143) scale(2.2)"/>
+            <use href="#map-pine" transform="translate(48 172) scale(1.45)"/>
+            <use href="#map-pine" transform="translate(64 183) scale(1.25)"/>
+            <use href="#map-pine" transform="translate(942 163) scale(1.85)"/>
+            <use href="#map-pine" transform="translate(957 147) scale(2.4)"/>
+            <use href="#map-pine" transform="translate(970 159) scale(1.9)"/>
+            <use href="#map-pine" transform="translate(991 116) scale(2.95)"/>
+        </g>
+    </svg>
+    <svg class="boat" viewBox="0 0 70 76" aria-hidden="true">
+        <path d="M35 7v51" stroke="currentColor" stroke-width="1.6"/>
+        <path d="M33 9Q25 24 11 47l22 4Z" fill="#cf7250"/>
+        <path d="M37 14q14 16 16 34l-16 3Z" fill="#eda575"/>
+        <path d="M6 53q28 5 55-1l-10 9H17Z" fill="currentColor"/>
+        <path d="m0 64 64-1-31 3zm12 4 36 1-17 2zm14 5 23-1-9 2z" fill="currentColor" opacity=".38"/>
+    </svg>
+    <svg class="route" viewBox="0 0 1000 250" preserveAspectRatio="none" aria-hidden="true">
+        <path d="M125 98C218 130 267 51 375 67S518 129 625 102 749 1 875 70"
+            vector-effect="non-scaling-stroke" fill="none" stroke="currentColor"
+            stroke-dasharray="3 6" stroke-linecap="round" stroke-width="1.8"/>
+    </svg>
+    {stops.map(({page, icon, x, y}) => (
+        <a href={url(LinkPresets[page].url)} style={{left: x/10+"%", top: y/2.5+"%"}}>
+            <span><Icon name={"material-symbols:" + icon}/></span>
+            <strong>{LinkPresets[page].name}</strong>
+        </a>
+    ))}
+</nav>
+
+<style>
+    .trail {
+        position:relative;
+        isolation:isolate;
+        overflow:hidden;
+        height:clamp(224px,24cqw,320px);
+        border-radius:20px;
+        color:color-mix(in srgb, var(--accent) 70%,var(--ink));
+        background:linear-gradient(161deg, var(--tint), color-mix(in srgb,var(--tint) 30%,var(--paper)) 42%,var(--tint));
+    }
+    .panorama,.route { position:absolute;inset:0;width:100%;height:100%;pointer-events:none; }
+    .route {opacity:.63}
+    .sun {position:absolute;left:74%;top:37%;width:clamp(36px,4.6cqw,57px);aspect-ratio:1;transform:translate(-50%,-50%);
+        border-radius:50%;background:linear-gradient(#f8a371,#ffd6a7);box-shadow:0 0 50px 17px #ffc18644;}
+    .boat{position:absolute;bottom:6%;left:54%;height:24%;color:var(--ink)}
+    a { position:absolute;transform:translate(-50%,-50%); text-align:center; }
+    span {display:grid;place-items:center;width:clamp(46px,5.3cqw,62px);aspect-ratio:1;
+        background:var(--paper);color:var(--accent);font-size:clamp(24px,2.7cqw,31px);border-radius:50%;
+        box-shadow:0 5px 16px #0b464b1c,0 0 0 1px color-mix(in srgb,var(--accent) 26%,transparent),0 0 0 6px color-mix(in srgb,var(--paper) 48%,transparent);
+        transition:background .2s,color .2s,transform .2s;}
+    strong {display:block;position:absolute;left:50%;top:100%;transform:translateX(-50%);
+        padding:11px 4px 2px;font-size:17px;letter-spacing:.08em;white-space:nowrap; color:var(--ink);
+        text-shadow:0 0 5px var(--paper),0 0 12px var(--paper);}
+    a:is(:hover,:focus-visible) span {transform:translateY(-3px);background:var(--accent);color:var(--paper)}
+    a:is(:hover,:focus-visible) strong{color:var(--accent)}
+    a:focus-visible{border-radius:50%}
+    :global(.dark) .trail {background:linear-gradient(168deg,#101d26,#1b353c 60%,#244846)}
+    :global(.dark) .panorama {color:color-mix(in srgb,var(--accent) 65%,var(--paper))}
+    :global(.dark) .shore, :global(.dark) .boat {color:#0d2329}
+    @container journal (max-width:600px) {
+        .trail{height:196px;border-radius:16px}
+        .panorama{height:82%;top:auto}
+        .boat{height:18%}
+        .sun{width:27px;left:75%;top:46%}
+        span{width:42px;font-size:22px}
+        strong{font-size:14px;padding-top:9px}
+    }
+</style>

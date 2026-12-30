@@ -9,7 +9,7 @@ import { Icon } from "astro-icon/components";
         © {new Date().getFullYear()} {profileConfig.name || siteConfig.title}
     </a>
     <span class="credit">基于 <a href="https://astro.build">Astro</a> 与 <a href="https://github.com/saicaca/fuwari">Fuwari</a> 搭建</span>
-    <a href={url("/sitemap-index.xml")}>站点地图</a>
+    <a href={url("/sitemap/")}>站点地图</a>
     <a href={url("/rss.xml")} class="feed"><Icon name="material-symbols:rss-feed-rounded" /> RSS 订阅</a>
 </footer>
 <style>

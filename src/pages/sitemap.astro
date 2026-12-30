@@ -1,0 +1,170 @@
+---
+import SitemapEntries from "@components/SitemapEntries.astro";
+import SitemapTrail from "@components/SitemapTrail.astro";
+import MainGridLayout from "@layouts/MainGridLayout.astro";
+import { getSortedPosts } from "@utils/content-utils";
+import { formatDateToYYYYMMDD } from "@utils/date-utils";
+import { groupSeries, seriesUrl, type SeriesBook } from "@utils/series";
+import { getCategoryUrl } from "@utils/url-utils";
+import { i18n } from "@i18n/translation";
+import I18nKey from "@i18n/i18nKey";
+import { Icon } from "astro-icon/components";
+
+type Group = {
+    name: string;
+    articles: SeriesBook["chapters"];
+    href?: string;
+};
+
+const posts = await getSortedPosts();
+const unnamed = i18n(I18nKey.uncategorized);
+const categories = new Map<string, Group>();
+const years = new Map<string, Group>();
+const standalone: Group = { name: "独立文章", articles: [] };
+
+// Retain the archive's newest-first order and the reading order of each series.
+for (const post of posts) {
+    const category = post.data.category || unnamed;
+    const year = formatDateToYYYYMMDD(post.data.published).slice(0, 4);
+    if (!categories.has(category)) {
+        categories.set(category, { name: category, articles: [], href: getCategoryUrl(category) });
+    }
+    if (!years.has(year)) years.set(year, { name: year + " 年", articles: [] });
+    categories.get(category)!.articles.push(post);
+    years.get(year)!.articles.push(post);
+    if (!post.data.series) standalone.articles.push(post);
+}
+const series: Group[] = [...groupSeries(posts).values()].map(book => ({
+    name: book.name, articles: book.chapters, href: seriesUrl(book.name),
+}));
+const views = [
+    {
+        id: "series", label: "按专栏", icon: "auto-stories-outline-rounded",
+        groups: standalone.articles.length ? [...series, standalone] : series,
+    },
+    {
+        id: "category", label: "按分类", icon: "folder-outline-rounded",
+        groups: [...categories.values()].sort((a,b) => a.name.localeCompare(b.name, "zh-CN")),
+    },
+    { id: "year", label: "按年份", icon: "calendar-month-outline-rounded", groups: [...years.values()] },
+] as const;
+const initial = series.length ? "series" : "category";
+const previewSize = 6;
+---
+<MainGridLayout title="站点地图" description="从首页、专栏、归档和关于页出发，按专栏、分类或年份查找文章。">
+    <div class="site-map">
+        <h1>站点地图</h1>
+        <SitemapTrail />
+        <section aria-labelledby="index-heading">
+            <header>
+                <h2 id="index-heading">文章索引</h2>
+                {posts.length > 0 && <span class="total">共 {posts.length} 篇</span>}
+                {posts.length > 0 && (
+                    <div class="switch" role="radiogroup" aria-label="文章分组方式">
+                        {views.map(({id, label, icon}) => (
+                            <label>
+                                <input class="sr-only" type="radio" name="group" value={id} checked={id === initial} />
+                                <Icon name={"material-symbols:" + icon}/>{label}
+                            </label>
+                        ))}
+                    </div>
+                )}
+            </header>
+            {posts.length > 0 ? views.map(({id, label, groups}) => (
+                <div data-group={id} class="groups" role="group" aria-label={label}>
+                    {groups.map(({name, articles, href}) => (
+                        <section class="group">
+                            <h3>
+                                <i aria-hidden="true"></i>
+                                {href ? <a href={href}>{name}<Icon name="material-symbols:arrow-forward-rounded" /></a> : name}
+                                <span>{articles.length} 篇</span>
+                            </h3>
+                            <SitemapEntries articles={articles.slice(0,previewSize)} view={id}/>
+                            {articles.length > previewSize &&
+                                <details>
+                                    <summary>
+                                        <span class="more">展开其余 {articles.length-previewSize} 篇</span>
+                                        <span class="less">收起后续文章</span>
+                                        <Icon name="material-symbols:expand-more-rounded"/>
+                                    </summary>
+                                    <SitemapEntries articles={articles.slice(previewSize)} view={id} offset={previewSize}/>
+                                </details>}
+                        </section>
+                    ))}
+                </div>
+            )) : (
+                <div class="empty">
+                    <svg class="book" width="124" height="88" viewBox="0 0 124 88" aria-hidden="true">
+                        <ellipse cx="62" cy="75" rx="58" ry="6" fill="currentColor" opacity=".09"/>
+                        <g stroke="currentColor" stroke-width="1.6" stroke-linejoin="round">
+                            <path d="M16 36Q40 34 62 45 83 33 108 36l10 37Q89 67 62 78 36 67 6 73Z" fill="currentColor"/>
+                            <path d="M17 32Q45 32 62 45 79 31 107 32l8 37Q90 63 62 76 34 64 9 69Z" fill="var(--tint)"/>
+                            <path d="M22 27Q46 26 62 43 79 26 102 27l8 37Q86 60 62 74 37 60 14 64Z" fill="var(--paper)"/>
+                            <path d="M62 43v31m-34-35q14 0 24 8m-26 1q12 0 21 6m26-7q10-8 24-8m-20 15q10-6 20-6" fill="none" opacity=".38"/>
+                            <path d="M83 57v18l4-4 5 3-2-19z" fill="#df8865" stroke="none"/>
+                            <path d="M62 40Q55 16 76 8 65 10 61 21" fill="none"/>
+                        </g>
+                        <path d="M62 22Q61 5 85 3 84 22 62 22M58 30Q38 27 40 11 57 14 58 30" fill="currentColor" opacity=".68"/>
+                    </svg>
+                    <div>
+                        <h3>还没有公开文章</h3>
+                        <p>文章发布后，可以在这里按专栏、分类或年份浏览。</p>
+                    </div>
+                </div>
+            )}
+        </section>
+    </div>
+</MainGridLayout>
+<style>
+    .site-map { padding-top: 6px; }
+    h1, h2 { font: 650 clamp(32px, 3.2vw, 42px)/1.25 var(--serif); letter-spacing:.06em; }
+    h1 { margin-bottom: 26px; }
+    h2 { font-size: clamp(23px, 2vw, 28px); }
+    header, .switch, label, h3, h3 a, summary, .empty { display:flex; align-items:center; }
+    header { gap:16px; margin:40px 0 25px; }
+    .total, h3 span, .empty p { color:var(--muted); font-size:14px; }
+    .switch { margin-left:auto; gap:6px; }
+    label { cursor:pointer; gap:6px; padding:9px 15px; color:var(--muted); border-radius:28px; font-size:14px; }
+    label svg { font-size:18px; }
+    label:hover, label:has(:checked) { background:var(--tint); color:var(--accent); }
+    label:has(:checked) { font-weight:600; }
+    label:has(:focus-visible) { outline:2px solid var(--accent); outline-offset:3px; }
+    .groups { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,19rem),1fr)); gap:35px clamp(25px,3cqw,55px); }
+    /* Native radio controls work after Swup navigation and without JavaScript. */
+    header:has([value="series"]:checked) ~ :not([data-group="series"]),
+    header:has([value="category"]:checked) ~ :not([data-group="category"]),
+    header:has([value="year"]:checked) ~ :not([data-group="year"]) { display:none; }
+    .group { min-width:0; --mark:var(--accent); }
+    .group:nth-child(3n + 2) { --mark:#cb7b4d; }
+    .group:nth-child(3n) { --mark:#7e8fbc; }
+    .group h3 { padding:9px 0 16px; margin-bottom:10px; border-bottom:1px solid var(--rule); gap:10px; font-size:19px; font-weight:620; }
+    .group i { background:var(--mark); width:13px; height:19px; flex:none; clip-path:polygon(0 0,100% 0,100% 100%,50% 76%,0 100%); border-radius:2px; }
+    h3 span { margin-left:auto; font-weight:400; font-variant-numeric:tabular-nums; white-space:nowrap; }
+    h3 a { gap:8px; min-width:0; overflow-wrap:anywhere; }
+    h3 svg { font-size:17px; color:var(--muted); flex:none; }
+    a:hover, a:hover svg, summary { color:var(--accent); }
+    summary { list-style:none; cursor:pointer; gap:5px; font-size:14px; padding:8px 0; width:fit-content; }
+    summary::-webkit-details-marker { display:none; }
+    details:not([open]) .less, details[open] .more { display:none; }
+    details[open] svg { transform:rotate(180deg); }
+    .empty { gap:32px; border-top:1px solid var(--rule); padding:42px 0 12px; }
+    .book { flex:none; color:var(--accent); }
+    .empty h3 { font-size:19px; font-weight:570; }
+    .empty p { margin-top:9px; line-height:1.8; }
+    @media (max-width:1023px) { .site-map { padding-top:22px; } }
+    @container journal (max-width:670px) {
+        h1 { margin-bottom:20px; }
+        header { margin:30px 0 18px; flex-wrap:wrap; gap:13px; }
+        .switch { width:100%; gap:4px; }
+        label { padding:9px 12px; flex:1; justify-content:center; white-space:nowrap; }
+        .empty { align-items:flex-start; padding-top:28px; gap:18px; }
+        .book { width:80px; height:auto; }
+        .empty h3, .group h3 { font-size:17px; }
+        .group h3 { padding-bottom:12px; }
+        .groups { gap:20px; }
+    }
+    @container journal (max-width:340px) {
+        label { padding-inline:5px; }
+        .book { width:62px; }
+    }
+</style>
