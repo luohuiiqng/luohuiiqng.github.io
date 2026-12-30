@@ -79,11 +79,69 @@ test('preview without a slug or current date is private; publishing rejects unsa
   assert.doesNotMatch(Object.values(preview.files)[0].toString(), /2999/)
   await assert.rejects(service.plan(post.id, post.version, 'publish'), /北京时间/)
   symlinkSync(tmpdir(), join(root, posts + 'symlink'))
-  for (const slug of ['old', 'private', 'index', 'symlink', '../outside', 'a/b', '']) {
+  for (const slug of ['old', 'private', 'index', 'symlink', '../outside', 'a/b', 'Bad--Slug']) {
     post = await service.save({ ...post, slug, published: '2020-02-29' })
     await assert.rejects(service.plan(post.id, post.version, 'publish'), /网址|符号链接/)
   }
   assert.equal(git('status', '--porcelain', '--untracked-files=no'), '')
+})
+
+test('first publication derives a stable URL from the title without editing the draft during review', async (t) => {
+  const { service, open, commit, git } = fixture(t)
+  const draft = await service.save({ ...(await service.create()), title: '学习笔记 Astro 2026' })
+  const slug = 'xue-xi-bi-ji-astro-2026'
+  const plan = await service.plan(draft.id, draft.version, 'publish')
+  assert.equal(plan.route, '/posts/' + slug + '/')
+  assert.deepEqual(Object.keys(plan.files), [posts + slug + '/index.md'])
+  assert.deepEqual(await open().get(draft.id), draft)
+  assert.deepEqual(await open().plan(draft.id, draft.version, 'publish'), plan)
+  assert.equal(git('status', '--porcelain'), '')
+
+  await service.onCommitted(draft.id, draft.version, 'publish', commit(plan.files))
+  const published = await open().get(draft.id)
+  assert.equal(published.slug, slug)
+  assert.equal(published.path, posts + slug + '/index.md')
+  const revised = await service.save({ ...published, title: '修改后的标题' })
+  assert.equal((await service.plan(revised.id, revised.version, 'update')).route, plan.route)
+  await assert.rejects(service.save({ ...revised, slug: 'different' }), /网址/)
+})
+
+test('automatic URLs skip occupied files and custom draft URLs, while explicit collisions still fail', async (t) => {
+  const { service, root } = fixture(t)
+  let draft = await service.save({ ...(await service.create()), title: 'OLD', slug: '   ' })
+  const plan = () => service.plan(draft.id, draft.version, 'publish')
+  assert.equal((await plan()).route, '/posts/old-2/')
+  const local = join(root, posts + 'old-2/index.md')
+  mkdirSync(dirname(local))
+  writeFileSync(local, 'untracked file without frontmatter')
+  assert.equal((await plan()).route, '/posts/old-3/')
+  const other = await service.save({ ...(await service.create()), title: 'Other', slug: 'old-3' })
+  assert.equal((await plan()).route, '/posts/old-4/')
+  draft = await service.save({ ...draft, slug: other.slug })
+  await assert.rejects(plan(), /网址/)
+  draft = await service.save({ ...draft, slug: 'my-choice' })
+  assert.equal((await plan()).route, '/posts/my-choice/')
+  assert.equal(readFileSync(local, 'utf8'), 'untracked file without frontmatter')
+})
+
+test('reserved, symbol-only and very long titles produce valid, bounded URLs even with a suffix', async (t) => {
+  const { service } = fixture(t)
+  let draft = await service.create()
+  const plan = () => service.plan(draft.id, draft.version, 'publish')
+  await assert.rejects(plan(), /标题/)
+  for (const title of ['index', '🌱✨', 'a'.repeat(150)]) {
+    draft = await service.save({ ...draft, title })
+    const slug = (await plan()).route.split('/')[2]
+    assert.match(slug, /^[a-z0-9]+(?:-[a-z0-9]+)*$/)
+    assert.notEqual(slug, 'index')
+    assert.ok(slug.length <= 120)
+    if (title.length > 120) {
+      await service.save({ ...(await service.create()), slug, title: 'Reserved' })
+      const next = (await plan()).route.split('/')[2]
+      assert.match(next, /^[a-z0-9]+(?:-[a-z0-9]+)*-2$/)
+      assert.ok(next.length <= 120)
+    }
+  }
 })
 
 test('only referenced images publish, relative paths and source survive switching layouts', async (t) => {

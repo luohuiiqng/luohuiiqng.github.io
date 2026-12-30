@@ -2,6 +2,7 @@ import { execFileSync } from 'node:child_process'
 import { createHash, randomUUID } from 'node:crypto'
 import { lstatSync, mkdirSync, readFileSync, readdirSync, renameSync, unlinkSync, writeFileSync } from 'node:fs'
 import { basename, dirname } from 'node:path'
+import { pinyin } from 'pinyin-pro'
 import { isAlias, parseDocument } from 'yaml'
 import { createImageStore, encodeImage, inside, matchesBlob, relocateImages } from './images.mjs'
 
@@ -14,11 +15,28 @@ const stamp = () => new Date().toISOString()
 const today = () => new Intl.DateTimeFormat('sv-SE', { timeZone: 'Asia/Shanghai' }).format(new Date())
 const hash = (data) => createHash('sha256').update(data).digest('hex')
 const eq = (a, b) => JSON.stringify(a) === JSON.stringify(b)
-const validSlug = (str) => /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(str) && str !== 'index' && str.length <= 120
+const maxSlugLength = 120
+const validSlug = (str) => /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(str) && str !== 'index' && str.length <= maxSlugLength
 const slugOf = (path) => path.slice(posts.length + 1).replace(/(\/index)?\.md$/, '')
 const exists = (path) => lstatSync(path, { throwIfNoEntry: false })
 const conflict = (message = '当前版本已变化，请先比较最新内容，再继续编辑。') => {
   throw Object.assign(new Error(message), { status: 409 })
+}
+
+function titleSlug({ title, id }, occupied) {
+  const words = pinyin(title.trim().slice(0, 512).normalize('NFKC'), {
+    type: 'array',
+    toneType: 'none',
+    nonZh: 'consecutive',
+    v: true,
+  })
+  const base = words.join('-').normalize('NFKD').replace(/\p{M}/gu, '').toLowerCase()
+    .match(/[a-z0-9]+/g)?.join('-') || 'post-' + hash(id).slice(0, 10)
+  for (let n = 1; ; n++) {
+    const suffix = n === 1 ? '' : '-' + n
+    const slug = base.slice(0, maxSlugLength - suffix.length).replace(/-$/, '') + suffix
+    if (slug !== 'index' && !occupied.has(slug)) return slug
+  }
 }
 
 function validDate(value) {
@@ -478,6 +496,21 @@ export function createArticleService({ root, stateDir }) {
     return files
   }
 
+  function automaticSlug(article, items, tree) {
+    const occupied = new Set()
+    for (const other of items.values()) {
+      if (!other.trashed && other.slug) occupied.add(other.slug)
+    }
+    // Reserve names even for ignored files, links, malformed posts and locally deleted HEAD files.
+    const reserve = (name) => occupied.add(name.toLowerCase().replace(/\.md$/, ''))
+    for (const path of tree.keys()) {
+      if (path.startsWith(posts + '/')) reserve(path.slice(posts.length + 1).split('/')[0])
+    }
+    const folder = inside(root, posts)
+    if (exists(folder)) readdirSync(folder).forEach(reserve)
+    return titleSlug(article, occupied)
+  }
+
   async function plan(id, version, action) {
     const { item, originals, items, tree } = lookup(id)
     currentVersion(item, version)
@@ -506,8 +539,12 @@ export function createArticleService({ root, stateDir }) {
     if (!preview && article.published > today())
       throw new Error(`请在北京时间 ${article.published} 或之后发布。`)
     if (article.tags.some((tag) => !tag.trim())) throw new Error('请删除空白标签。')
+    // Review and confirmation rebuild the same plan. Only onCommitted fixes the URL in the draft.
+    if (action === 'publish' && !item.path && !article.slug.trim())
+      article.slug = automaticSlug(article, items, tree)
     const slug = article.slug
-    if (!validSlug(slug)) throw new Error('请填写网址标识，使用小写英文、数字和连字符，不能使用 index。')
+    if (!validSlug(slug))
+      throw new Error('网址标识仅支持小写英文和数字，单词间可用单个短横线连接，最多 120 个字符，不能使用 index。新文章可留空自动生成。')
     const base = posts + '/' + slug
     const path = article.path || base + '/index.md'
     for (const candidate of [base + '.md', base + '/index.md']) {

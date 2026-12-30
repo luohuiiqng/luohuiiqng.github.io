@@ -210,6 +210,9 @@
           <section class="panel pad destination">
             <div class="row"><strong>发布到</strong>{r.repository}<code>{r.branch}</code></div>
             <div class="row"><span>目标网址</span><span class="url">{r.url}</span><button class="plain" aria-label="复制网址" onclick={()=>copy(r.url)}>{#if copied}<Check size={16}/>{:else}<Copy size={16}/>{/if}</button></div>
+            {#if article && !article.path && !article.slug.trim()}
+              <small>网址已根据标题自动生成。如需自定义，请返回编辑，在「文章设置」中填写网址标识。</small>
+            {/if}
           </section>
         </div>
         <section class="panel pad checks">

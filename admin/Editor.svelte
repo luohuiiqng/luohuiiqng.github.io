@@ -479,9 +479,15 @@
             <label>摘要
               <textarea rows="3" placeholder="用一两句话介绍文章…" bind:value={article.description} oninput={onchange}></textarea>
             </label>
-            <label>网址标识
-              <input type="text" placeholder="例如 lake-notes" disabled={!!article.path} bind:value={article.slug} oninput={onchange} spellcheck="false" />
-              <span class="ed-hint">{article.slug ? siteUrl + 'posts/' + article.slug + '/' : '发布前填写，可用小写英文、数字和连字符。'}</span>
+            <label>网址标识{article.path ? '' : '（选填）'}
+              <input type="text" placeholder="留空时根据标题自动生成" disabled={!!article.path} bind:value={article.slug} oninput={onchange} spellcheck="false" />
+              <span class="ed-hint">
+                {#if article.slug.trim()}
+                  {siteUrl}posts/{article.slug}/
+                {:else}
+                  发布时将中文转为拼音，重名自动加序号。确认发布前可查看完整网址。
+                {/if}
+              </span>
             </label>
             <label>分类
               <input type="text" list="ed-categories" placeholder="输入或选择分类" bind:value={article.category} oninput={onchange} />
