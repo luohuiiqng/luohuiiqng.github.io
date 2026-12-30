@@ -14,7 +14,7 @@
 
 | 要改的内容 | 位置 | 维护要点 |
 | --- | --- | --- |
-| 站名、语言、主题、横幅、目录与站点图标 | [src/config.ts](../src/config.ts) 的 `siteConfig` 和 `siteLogo` | 页眉和浏览器标签共用 `siteLogo`。站名和副标题也用于 RSS。横幅由 `banner.enable` 控制，目录由 `toc` 控制。 |
+| 站名、语言、主题、横幅、目录与站点图标 | [src/config.ts](../src/config.ts) 的 `siteConfig` 和 `siteLogo` | 页眉和浏览器标签共用作者头像，在后台「网站设置」中更换。站名和副标题也用于 RSS。横幅由 `banner.enable` 控制，目录由 `toc` 控制。 |
 | 导航、头像、署名、简介与外链 | [src/config.ts](../src/config.ts) 的 `navBarConfig`、`profileConfig` | 站内导航使用模板预设或站内路径，避免手写仓库前缀。署名也会出现在页脚。 |
 | 文章许可与代码主题 | [src/config.ts](../src/config.ts) 的 `licenseConfig`、`expressiveCodeConfig` | 公开文章的授权方式由作者决定。 |
 | 中文界面文案 | [src/i18n/languages/zh_CN.ts](../src/i18n/languages/zh_CN.ts) | 同时检查手机菜单、搜索框和图标的辅助文字。 |

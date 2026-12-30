@@ -45,7 +45,7 @@ const ui = new Map(
 )
 ui.set('/', String(ui.get('/index.html')).replace('ADMIN_SESSION', session))
 ui.delete('/index.html')
-ui.set('/xingyuan.svg', await readFile(join(root, 'public/favicon/xingyuan.svg')))
+ui.set('/lotus-portrait.webp', await readFile(join(root, 'public/images/lotus-portrait.webp')))
 
 const articles = createArticleService({ root, stateDir })
 const settings = createSettingsService({ root, stateDir })

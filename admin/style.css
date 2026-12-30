@@ -342,6 +342,11 @@ summary:focus-visible {
   font-family: 'Songti SC', serif;
   letter-spacing: 1px;
 }
+.layout .brand img {
+  border-radius: 50%;
+  object-fit: cover;
+  box-shadow: 0 0 0 2px white, 0 0 0 3px var(--line);
+}
 .layout .caption {
   color: var(--muted);
   font-size: 14px;

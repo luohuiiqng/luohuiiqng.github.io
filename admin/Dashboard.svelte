@@ -165,7 +165,7 @@
 <div class="desk layout">
   {#if drawer}<button class="scrim" onclick={()=>drawer=false} aria-label="关闭导航"></button>{/if}
   <aside class={[{drawer}]}>
-    <button class="brand" onclick={()=>go('文章管理')}><img src="/xingyuan.svg" alt="" width="39" height="39"/>行远集</button>
+    <button class="brand" onclick={()=>go('文章管理')}><img src="/lotus-portrait.webp" alt="" width="40" height="40"/>行远集</button>
     <div class="caption">本地博客管理</div>
     <button class="btn primary new" onclick={()=>act('new')}><Plus size={19}/>新建文章</button>
     <nav>
