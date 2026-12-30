@@ -61,19 +61,7 @@ export function chapterNumber(index: number) {
 export function bookArt(book: SeriesBook) {
 	const cover = book.chapters.find((post) => post.data.image);
 	return cover && {
-		src: storyImage(cover.data.image),
+		src: cover.data.image,
 		basePath: "content/posts/" + getDir(cover.id),
 	};
-}
-
-// A new cover chosen in the admin always takes precedence over the journal artwork.
-const storyImages = new Map(
-	["notes-for-later", "stable-links", "along-the-river"].map((name) => [
-		name + "/images/cover-" + name + ".webp",
-		"/images/stories/" + name + ".webp",
-	]),
-);
-
-export function storyImage(image: string) {
-	return storyImages.get(image) ?? image;
 }

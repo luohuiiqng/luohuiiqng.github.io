@@ -86,12 +86,23 @@ export type Overview = {
   message: string
 }
 export type Action = 'publish' | 'update' | 'withdraw' | 'settings'
+export type RemovalAction = 'withdraw' | 'trash' | 'restore' | 'purge'
+export type RemovalReview = {
+  token: string
+  action: RemovalAction
+  items: Pick<Article, 'id' | 'title' | 'path' | 'slug' | 'version'>[]
+  files: string[]
+  kept: string[]
+  localImages: number
+  confirmation: string
+}
 export type Target = { id: string; version: number; action: Action }
 export type Job = {
   id: string
   planId: string
   version: number
-  action: Action
+  action: Action | 'trash' | 'purge'
+  localOnly?: boolean
   title: string
   route: string
   files: string[]

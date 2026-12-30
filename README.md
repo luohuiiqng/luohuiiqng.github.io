@@ -4,7 +4,9 @@
 
 [访问博客](https://luohuiiqng.github.io/) · [订阅 RSS](https://luohuiiqng.github.io/rss.xml) · [文章归档](https://luohuiiqng.github.io/archive/)
 
-「行远集」采用[荷叶少女系列插画](docs/illustrations.md)。首页轮播「荷塘听雨」「樱花来信」和「湖畔流萤」，同一位女孩也出现在头像和三篇文章的封面里。首页用[三张场景插画](docs/journal-artwork.md)区分这三篇文章。
+「行远集」采用[荷叶少女系列插画](docs/illustrations.md)。首页轮播「荷塘听雨」「樱花来信」和「湖畔流萤」，头像也使用同一位女孩的形象。专栏页使用[窗前手记插画](docs/journal-artwork.md)。
+
+以下截图使用示例文章展示排版。站点没有公开文章时，首页和归档会显示空列表提示。
 
 [![Fuwari 中文版桌面首页](docs/preview/home.png)](docs/preview/home.png)
 
@@ -31,7 +33,7 @@ pnpm preview
 
 首次使用先在项目根目录运行 `pnpm --dir admin install --frozen-lockfile`。以后运行 `pnpm admin`，打开[本机后台](http://127.0.0.1:4310/)。博客和后台使用不同端口，写作时只需启动后台。
 
-新建文章后可以拖放图片、粘贴截图，用 `⌘S` 保存，或等待约一秒自动保存。整页预览和发布前检查均使用临时副本。确认发布才写入博客并推送到 GitHub。换机前请在更多菜单中导出草稿和图片。
+新建文章后可以拖放图片、粘贴截图，用 `⌘S` 保存，或等待约一秒自动保存。整页预览和发布前检查均使用临时副本。撤下和移入回收站可以在本机完成，确认发布或同步后才会推送到 GitHub。换机前请在更多菜单中导出草稿和图片。
 
 在「专栏管理」输入主题名，点「写第一篇」。下次点「续写下一篇」即可沿用专栏。已有文章也可以在「文章设置」里加入。详见[专栏写作说明](docs/publishing.md#专栏写作)。
 

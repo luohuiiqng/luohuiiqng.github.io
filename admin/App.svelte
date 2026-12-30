@@ -55,7 +55,9 @@
     if (checking) return
     checking = true
     try {
-      overview = await call<Overview>('overview', { refresh: true })
+      const previous = overview
+      const result = await call<Overview>('overview', { refresh: true })
+      if (overview === previous) overview = result
     } catch (e) {
       notify(message(e), true)
     } finally {
@@ -204,20 +206,19 @@
         operation = { mode: 'publish', target: { id, version, action: 'withdraw' } }
         return
       }
-      const labels: Record<string, string> = {
-        trash: '移入本机回收站',
-        discard: '放弃本地修改并备份到回收站',
-        restore: '恢复这篇草稿',
+      if (kind === 'discard' &&
+        confirm('确定放弃「' + (a.title || '未命名文章') + '」的本地修改吗？修改会备份到回收站，线上页面不受影响。')) {
+        await call(kind, { id, version })
+        await load()
+        notify('已放弃本地修改，备份可在回收站恢复。')
       }
-      if (
-        !labels[kind] ||
-        (kind !== 'restore' &&
-          !confirm('确定要将「' + (a.title || '未命名文章') + '」' + labels[kind] + '吗？线上页面不受影响。'))
-      )
-        return
-      await call(kind, { id, version })
+    })
+  }
+  async function reloadAfterChange(text: string, sync = false) {
+    await run(async () => {
       await load()
-      notify(kind === 'restore' ? '已恢复到草稿箱' : '已移到回收站，随时可以恢复。')
+      if (sync) void verify()
+      notify(text)
     })
   }
   async function inspect(mode: 'preview' | 'publish') {
@@ -289,7 +290,7 @@
     {:else if settings}
       <SettingsPage onback={back} oninspect={(mode,target)=>operation={mode,target}} {notify}/>
     {:else}
-      <Dashboard bind:page {articles} {jobs} {overview} {checking} {tracking} {act} {retry} {writeInSeries}/>
+      <Dashboard bind:page {articles} {jobs} {overview} {checking} {tracking} {act} {retry} {writeInSeries} {reloadAfterChange}/>
     {/if}
   </div>
   {#if operation}

@@ -3,6 +3,7 @@ import { createHash, randomUUID } from 'node:crypto'
 import * as fs from 'node:fs/promises'
 import { dirname, isAbsolute, join, resolve } from 'node:path'
 import { promisify } from 'node:util'
+import { createRemovalManager } from './removals.mjs'
 
 const exec = promisify(execFile)
 const now = () => new Date().toISOString()
@@ -165,15 +166,17 @@ async function checkIndexes(dist, plan, site) {
   const rss = await fs.readFile(join(dist, 'rss.xml'), 'utf8')
   check((rss.match(/<item>/g) || []).length === Math.min(count, 20), 'RSS 文章数不正确。')
   if (plan.action !== 'settings' && (plan.action === 'withdraw' || count <= 20)) {
-    const link = new URL(plan.route.slice(1), site).href
-    check(
-      rss.includes('<link>' + link + '</link>') === (plan.action !== 'withdraw'),
-      'RSS 中的文章链接与本次发布不一致。'
-    )
+    for (const route of plan.routes || [plan.route]) {
+      const link = new URL(route.slice(1), site).href
+      check(
+        rss.includes('<link>' + link + '</link>') === (plan.action !== 'withdraw'),
+        'RSS 中的文章链接与本次发布不一致。'
+      )
+    }
   }
 }
 
-export function createReleaseService({ root, stateDir, siteUrl, onCommitted = async () => {} }) {
+export function createReleaseService({ root, stateDir, siteUrl, articles, onCommitted = async () => {} }) {
   const dir = resolve(stateDir, 'releases')
   const record = (id) => join(dir, id + '.json')
   const git = (...args) => run(root, 'git', args)
@@ -290,6 +293,12 @@ export function createReleaseService({ root, stateDir, siteUrl, onCommitted = as
       await run(source, 'pnpm', ['build'], opts)
       const page = await fs.readFile(join(dist, plan.route, 'index.html'), 'utf8').catch(missing)
       const withdraw = plan.action === 'withdraw'
+      for (const route of plan.routes?.slice(1) || []) {
+        check(
+          !(await fs.stat(join(dist, route, 'index.html')).catch(missing)),
+          '撤下检查失败，仍在生成 ' + route
+        )
+      }
       check(
         withdraw ? !page : page,
         withdraw ? '撤下检查失败，原页面仍在生成。' : '未生成目标页面，请检查草稿标记和发布日期。'
@@ -348,11 +357,13 @@ export function createReleaseService({ root, stateDir, siteUrl, onCommitted = as
       synced,
       remoteHead,
       written,
+      modes,
       ...display
     } = task
     return {
       ...display,
-      retryable: task.stage !== 'rolledBack' && !['online', 'withdrawn'].includes(task.status),
+      retryable:
+        !task.localOnly && task.stage !== 'rolledBack' && !['online', 'withdrawn'].includes(task.status),
     }
   }
   async function save(task, status, message) {
@@ -377,13 +388,29 @@ export function createReleaseService({ root, stateDir, siteUrl, onCommitted = as
       if (prev) await fs.writeFile(join(backup, String(i)), prev, { flag: 'wx', mode: 0o600 })
       const dest = join(root, path)
       await fs.mkdir(dirname(dest), { recursive: true })
-      if (prev) await atomic(dest, plan.files[path], (await fs.stat(dest)).mode & 0o777)
+      if (task.localOnly) {
+        // A crash between unlink and the next await must still be recoverable.
+        task.written.push(path)
+        task.modes ??= {}
+        task.modes[path] = (await fs.stat(dest)).mode & 0o777
+        await save(task, 'writing', '正在处理第 ' + (i + 1) + ' 个文件。')
+        const current = await safeFile(root, path)
+        check(current && hash(current) === task.before[path], '文件已被修改：' + path)
+      }
+      if (task.localOnly && prev && plan.files[path] === null) await fs.unlink(dest)
+      else if (prev) await atomic(dest, plan.files[path], (await fs.stat(dest)).mode & 0o777)
       else await fs.writeFile(dest, plan.files[path], { flag: 'wx', mode: 0o644 })
-      task.written.push(path)
-      await save(task, 'writing', '已写入 ' + task.written.length + ' / ' + task.files.length + ' 个文件。')
+      if (!task.localOnly) {
+        task.written.push(path)
+        await save(task, 'writing', '已写入 ' + task.written.length + ' / ' + task.files.length + ' 个文件。')
+      }
     }
     await indexed('add', '--', ...task.files)
     for (const path of task.files) {
+      if (task.localOnly && task.spec.digests[path] === null) {
+        check(!(await indexed('ls-files', '--', path)), '文件仍在暂存区：' + path)
+        continue
+      }
       const staged = await run(root, 'git', ['show', ':' + path], {
         encoding: 'buffer',
         env: { GIT_INDEX_FILE: join(backup, 'index') },
@@ -417,12 +444,13 @@ export function createReleaseService({ root, stateDir, siteUrl, onCommitted = as
       for (const [i, path] of task.files.entries()) {
         if (!task.written.includes(path)) continue
         const current = await safeFile(root, path)
-        if (!current || hash(current) !== task.spec.digests[path]) continue
+        if ((current ? hash(current) : null) !== task.spec.digests[path]) continue
         if (task.before[path]) {
           const data = await fs.readFile(join(dir, task.id, String(i)))
           check(hash(data) === task.before[path], '恢复备份校验失败。')
           const dest = join(root, path)
-          await atomic(dest, data, (await fs.stat(dest)).mode & 0o777)
+          if (current) await atomic(dest, data, (await fs.stat(dest)).mode & 0o777)
+          else await fs.writeFile(dest, data, { flag: 'wx', mode: task.modes?.[path] ?? 0o644 })
         } else {
           await fs.unlink(join(root, path))
         }
@@ -442,7 +470,7 @@ export function createReleaseService({ root, stateDir, siteUrl, onCommitted = as
       task.synced = true
       await save(task, 'committed', '已在本机提交，尚未推送。')
     }
-    if (!task.notified) {
+    if (!task.notified && !task.localOnly) {
       const { planId, version, action, sha } = task
       await onCommitted({ planId, version, action, sha })
       task.notified = true
@@ -518,11 +546,14 @@ export function createReleaseService({ root, stateDir, siteUrl, onCommitted = as
       let matches
       if (withdrawn) {
         const archive = await requestPage(new URL('archive/', task.siteUrl))
-        const slug = postRoute.exec(task.route)[1]
-        matches =
-          response.status === 404 &&
-          archive.ok &&
-          !(await archive.text()).includes('&quot;' + slug + '&quot;')
+        const html = await archive.text()
+        matches = archive.ok
+        for (const route of task.routes || [task.route]) {
+          const page =
+            route === task.route ? response : await requestPage(new URL(route.slice(1), task.siteUrl))
+          const slug = postRoute.exec(route)[1]
+          matches = matches && page.status === 404 && !html.includes('&quot;' + slug + '&quot;')
+        }
       } else {
         matches = response.ok && pageFingerprint(await response.text()) === task.fingerprint
       }
@@ -543,6 +574,7 @@ export function createReleaseService({ root, stateDir, siteUrl, onCommitted = as
   }
 
   async function push(task) {
+    check(!task.localOnly, '本机操作不能直接推送。')
     const dest = await target()
     check(
       task.remoteHash === dest.remoteHash && task.siteUrl === dest.siteUrl,
@@ -565,6 +597,11 @@ export function createReleaseService({ root, stateDir, siteUrl, onCommitted = as
     }
     task.stage = 'track'
     await save(task, 'pushed', '已推送，等待部署。')
+    for (const id of task.removals || []) {
+      const local = await load(id)
+      if (local?.localOnly)
+        await save(local, 'synced', '已随 ' + task.sha.slice(0, 8) + ' 推送，请查看同步记录中的部署进度。')
+    }
     return track(task)
   }
 
@@ -624,6 +661,8 @@ export function createReleaseService({ root, stateDir, siteUrl, onCommitted = as
   async function retry(id) {
     const task = await load(id)
     check(task, '找不到发布记录。')
+    if (task.localOnly) return view(task)
+    if (task.stage === 'sync') return syncPush(task)
     if (task.stage === 'rolledBack' || ['online', 'withdrawn'].includes(task.status)) return view(task)
     return task.stage === 'commit' ? resume(task) : track(task, true)
   }
@@ -691,8 +730,107 @@ export function createReleaseService({ root, stateDir, siteUrl, onCommitted = as
     return state
   }
 
+  // An offline removal never doubles as a publish request. To send it later,
+  // verify *every* parent and tree back to the live remote, including intermediate
+  // commits whose changes may already have been reverted in the final diff.
+  const syncTickets = new Map()
+  async function removalChain() {
+    const sha = await head()
+    await ensureMain(sha)
+    const dest = await target()
+    check(sha !== dest.remoteHead, '本地与远端 main 已一致，无需推送。')
+    const local = new Map(
+      (await history())
+        .filter((job) => job.localOnly && job.status === 'local')
+        .map((job) => [job.sha, job.id])
+    )
+    const removals = [],
+      routes = new Set(),
+      files = new Set()
+    let current = sha
+    while (current !== dest.remoteHead) {
+      const id = local.get(current)
+      check(
+        id && !removals.includes(id),
+        '还有其他未推送的提交，或远端 main 已变化。请先核对分支差异，后台不会将其他改动一起推送。'
+      )
+      const job = await load(id)
+      const actual = await git('show', '-s', '--format=%P %T', current)
+      check(job.stage === 'local' && actual === job.head + ' ' + job.tree, '本地提交与操作记录不符。')
+      removals.push(id)
+      for (const path of job.files) files.add(path)
+      for (const route of job.routes) routes.add(route)
+      current = job.head
+    }
+    if (dest.github) check(await deployed(dest.repository, current), '远端 main 与已部署版本不同，请先核对。')
+    return { ...dest, sha, head: current, branch: 'main', removals, routes: [...routes], files: [...files] }
+  }
+
+  async function prepareRemovalSync() {
+    const context = await removalChain()
+    const { sha, head: base, repository, files, routes, removals } = context
+    const plan = { action: 'withdraw', route: routes[0], routes, files: {} }
+    await build(plan, sha, context.siteUrl, false)
+    const token = randomUUID()
+    for (const [id, ticket] of syncTickets) if (ticket.expires < Date.now()) syncTickets.delete(id)
+    syncTickets.set(token, { context, expires: Date.now() + 15 * 60_000 })
+    return { token, sha, head: base, repository, files, routes, count: removals.length }
+  }
+
+  async function syncPush(task) {
+    try {
+      return await push(task)
+    } catch (error) {
+      return save(task, 'failed', '本机更改已保留，请核对推送结果。' + error.message)
+    }
+  }
+
+  async function syncRemovals({ token, confirm }) {
+    const ticket = syncTickets.get(token)
+    check(confirm === true && ticket && ticket.expires > Date.now(), '请重新核对同步清单并确认。')
+    syncTickets.delete(token)
+    const context = await removalChain()
+    check(JSON.stringify(context) === JSON.stringify(ticket.context), '本地或远端有变化，请重新核对。')
+    const route = context.routes[0]
+    const task = {
+      ...context,
+      id: token,
+      action: 'withdraw',
+      route,
+      stage: 'sync',
+      createdAt: now(),
+      title: '同步撤下与删除 · ' + context.routes.length + ' 篇文章',
+      url: new URL(route.slice(1), context.siteUrl).href,
+    }
+    await save(task, 'committed', '已核对本地提交，准备同步。')
+    return syncPush(task)
+  }
+
+  const removals = createRemovalManager({
+    root,
+    stateDir,
+    articles,
+    dir,
+    ready,
+    head,
+    ensureMain,
+    git,
+    atomic,
+    readJSON,
+    save,
+    load,
+    commit,
+    recover,
+  })
   return {
     preview,
+    previewSite: async () =>
+      build({ route: '/', action: 'settings', files: {} }, await head(), siteUrl, true),
+    recoverRemovals: () => serial(removals.finish),
+    prepareRemoval: (data) => serial(() => removals.prepare(data)),
+    applyRemoval: (data) => serial(() => removals.apply(data)),
+    prepareRemovalSync,
+    syncRemovals: (data) => serial(() => syncRemovals(data)),
     prepare,
     overview: (args) => (args?.refresh ? once('overview', () => overview(args)) : overview(args)),
     publish: (token, plan) => serial(() => publish(token, plan)),

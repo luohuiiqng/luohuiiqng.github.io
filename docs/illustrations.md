@@ -10,9 +10,6 @@
 | [横幅 · 樱花来信](../public/images/spring-letter.webp) | 2172 × 724 |
 | [横幅 · 湖畔流萤](../public/images/starry-water.webp) | 2172 × 724 |
 | [头像 · 荷叶下的微笑](../public/images/lotus-portrait.webp) | 1254 × 1254 |
-| [给半年后的自己写笔记 · 窗边手记](../src/content/posts/notes-for-later/images/cover-notes-for-later.webp) | 1672 × 941 |
-| [让旧链接在搬家后依然有效 · 灯下夜读](../src/content/posts/stable-links/images/cover-stable-links.webp) | 1672 × 941 |
-| [沿河走到天黑 · 黄昏列车](../src/content/posts/along-the-river/images/cover-along-the-river.webp) | 1672 × 941 |
 
 ## 轮播与取景
 
@@ -23,7 +20,7 @@
 
 ## 生成提示词
 
-每幅画使用同一张人物参考图。将下方各场景的 `[角色设定]` 替换为这段共用提示词即可得到该幅的完整提示词。
+每幅画使用同一张人物参考图。将下方各场景的 `[角色设定]` 替换为这段共用提示词即可得到该幅的完整提示词。最后三组提示词记录了旧版示例文章的封面设计，原封面已随示例文章一同移除。
 
 Image 1 is the user's character and art-style reference. Draw THIS SAME heroine and keep her identity immediately recognizable. Match the distinctive soft luminous early-2000s Japanese visual-novel anime CG drawing style of the reference, with the same facial proportions: very large deep burgundy-red eyes shaped exactly as in the source, almost black at top with a rose crescent reflection at bottom and two white catchlights, small delicate pointed chin, tiny nose and mouth, pale blush, very long straight silky chestnut-brown hair with soft fine separated bangs and the characteristic central V shaped bang, subtle warm rim light. No changes of hair colour or age, no additional characters. Gentle, innocent, fully clothed with an opaque white collared blouse buttoned to the neck and a small pink ribbon bow at the collar. Delicate ink lines, glowy soft cel shading, carefully painted light and detail. Keep the vintage anime aesthetic of the supplied picture. No realism, no 3D, no fashionable adult makeover. Full bleed artwork, no text, no typography, no watermark, no border, no UI, no montage.
 

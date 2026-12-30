@@ -1,6 +1,6 @@
 import { execFileSync } from 'node:child_process'
 import { createHash, randomUUID } from 'node:crypto'
-import { lstatSync, mkdirSync, readFileSync, readdirSync, renameSync, writeFileSync } from 'node:fs'
+import { lstatSync, mkdirSync, readFileSync, readdirSync, renameSync, unlinkSync, writeFileSync } from 'node:fs'
 import { basename, dirname } from 'node:path'
 import { isAlias, parseDocument } from 'yaml'
 import { createImageStore, encodeImage, inside, matchesBlob, relocateImages } from './images.mjs'
@@ -9,6 +9,7 @@ const posts = 'src/content/posts'
 const noSeries = { series: '', seriesOrder: null }
 const keys = ['title', 'published', 'updated', 'description', 'image', 'tags', 'category', 'series', 'seriesOrder']
 const editable = [...keys, 'body', 'slug']
+const removals = ['withdraw', 'trash', 'restore', 'purge']
 const stamp = () => new Date().toISOString()
 const today = () => new Intl.DateTimeFormat('sv-SE', { timeZone: 'Asia/Shanghai' }).format(new Date())
 const hash = (data) => createHash('sha256').update(data).digest('hex')
@@ -203,6 +204,14 @@ export function createArticleService({ root, stateDir }) {
     renameSync(tmp, target)
     return item
   }
+  function trackedFiles(sha) {
+    const tree = new Map()
+    for (const record of git('ls-tree', '-rz', sha, '--', posts, 'public').split('\0')) {
+      const fields = /^100(?:644|755) blob ([a-f0-9]+)\t(.+)$/.exec(record)
+      if (fields) tree.set(fields[2], fields[1])
+    }
+    return tree
+  }
 
   // Read HEAD and the actual working files separately. An untracked/ignored
   // Markdown file can be copied, but is never the target of a new publication.
@@ -216,11 +225,7 @@ export function createArticleService({ root, stateDir }) {
       if (item.path) byPath.set(item.path, item)
     }
     const sha = git('rev-parse', 'HEAD').trim()
-    const tree = new Map()
-    for (const record of git('ls-tree', '-rz', sha, '--', posts, 'public').split('\0')) {
-      const fields = /^100(?:644|755) blob ([a-f0-9]+)\t(.+)$/.exec(record)
-      if (fields) tree.set(fields[2], fields[1])
-    }
+    const tree = trackedFiles(sha)
     const files = new Set(
       [...tree.keys()].filter((path) => path.startsWith(posts + '/') && path.endsWith('.md'))
     )
@@ -306,6 +311,92 @@ export function createArticleService({ root, stateDir }) {
     return view(persist({ ...item, trashed, version: version + 1, editedAt: stamp() }), tree)
   }
 
+  function removalPlan(action, targets) {
+    if (!removals.includes(action)) throw new Error('操作无效。')
+    if (!Array.isArray(targets) || !targets.length) throw new Error('请先选择文章。')
+    const data = snapshot()
+    const { tree, originals, items: allItems } = data
+    const fromTrash = action === 'restore' || action === 'purge'
+    const ids = new Set()
+    const selectedPaths = new Set()
+    const files = {}
+    const items = targets.map((target) => {
+      if (typeof target?.id !== 'string' || !Number.isSafeInteger(target.version))
+        throw new Error('请核对所选文章及版本。')
+      if (ids.has(target.id)) throw new Error('请勿重复选择同一篇文章。')
+      ids.add(target.id)
+      const { item } = lookup(target.id, data)
+      currentVersion(item, target.version)
+      recordPath(item.id)
+      if (item.conflict) conflict('工作区或仓库已有其他修改，请先比较原文。')
+      if (fromTrash !== item.trashed)
+        throw new Error(fromTrash ? '请先将文章移入回收站。' : '文章已在回收站。')
+      if (action === 'withdraw' && item.status !== 'published') throw new Error('只有已发布的文章可以撤下。')
+      // Local drafts can have unfinished or empty slugs. Never derive paths from them.
+      if (!item.path) {
+        if (item.status !== 'draft') conflict('找不到对应的仓库文章。')
+        return item
+      }
+      if (selectedPaths.has(item.path)) conflict('所选文章存在重复路径，请核对。')
+      selectedPaths.add(item.path)
+      const base = posts + '/' + item.slug
+      const paths = [base + '.md', base + '/index.md']
+      const original = originals.get(item.path)
+      if (!validSlug(item.slug) || !paths.includes(item.path) || !original || item.raw !== original.raw)
+        conflict('无法核对文章路径或原文，请先刷新。')
+      const other = paths.find((path) => path !== item.path)
+      if (tree.has(other) || exists(inside(root, other))) conflict('文章网址有重复文件，请先核对。')
+      if (fromTrash && original.status !== 'withdrawn') conflict('原文仍在发布中，请先核对。')
+      if (action === 'purge') files[item.path] = null
+      else if (!fromTrash) {
+        // A scheduled post can be hidden today but go live tomorrow.
+        const hidden = serialize(original, true)
+        if (hidden !== original.raw) files[item.path] = Buffer.from(hidden)
+      }
+      return item
+    })
+    return { action, items, files, tree, originals, allItems }
+  }
+
+  // Apply the private half only after verifying the entire batch. Replaying the
+  // same operation after a crash must not overwrite a newer edit or resurrect a draft.
+  function finishRemoval({ action, items }, sha) {
+    if (!removals.includes(action)) throw new Error('操作无效。')
+    if (!/^(?:[a-f0-9]{40}|[a-f0-9]{64})$/.test(sha)) throw new Error('提交编号无效。')
+    const tree = items.some((item) => item.path) && trackedFiles(sha)
+    const changes = []
+    for (const item of items) {
+      const file = recordPath(item.id)
+      const current = exists(file) && readRecord(file)
+      const { conflict: _, ...record } = item
+      if (action === 'purge') {
+        if (item.path && tree.has(item.path)) conflict('原文尚未从本地仓库删除。')
+        if (!current) continue
+        if (!item.trashed || !eq(current, record)) conflict()
+        changes.push(() => unlinkSync(file))
+        continue
+      }
+      const next = { ...record, version: item.version + 1, trashed: action === 'trash', editedAt: stamp() }
+      if (item.path) {
+        // Only the draft flag changed in Git. Retain all fields of the private revision.
+        const original = fromFile(item.path, item.raw, sha, item.editedAt)
+        next.raw = action === 'restore' ? item.raw : serialize(original, true)
+        const blob = tree.get(item.path)
+        if (!blob || !matchesBlob(blob, next.raw)) conflict('提交的文章与确认时的内容不一致。')
+        next.status = 'withdrawn'
+        next.baseSha = sha
+        if (next.raw !== item.raw) next.commits = [...(item.commits || []), sha]
+      }
+      if (current) {
+        if (current.version === next.version && current.trashed === next.trashed && current.raw === next.raw)
+          continue
+        if (!eq(current, record)) conflict()
+      } else if (!item.path || item.version !== 1 || item.trashed || item.modified) conflict()
+      changes.push(() => persist(next))
+    }
+    for (const apply of changes) apply()
+  }
+
   async function duplicate(item, tree, trashed) {
     const copy = { ...draft(), ...split(item.raw).data, raw: item.raw, trashed }
     for (const key of editable) if (key !== 'slug') copy[key] = item[key]
@@ -332,6 +423,7 @@ export function createArticleService({ root, stateDir }) {
   async function discard(id, version) {
     const { item, tree } = lookup(id)
     currentVersion(item, version)
+    if (item.trashed) throw new Error('请先从回收站恢复文章。')
     if (!item.path || !item.modified) throw new Error('没有可以放弃的本地修订。')
     const copy = await duplicate(item, tree, true)
     const { item: current, originals } = lookup(id)
@@ -482,6 +574,8 @@ export function createArticleService({ root, stateDir }) {
     deleteImage,
     asset,
     plan,
+    removalPlan,
+    finishRemoval,
     exportFiles,
     onCommitted,
     trash: (id, version) => move(id, version, true),

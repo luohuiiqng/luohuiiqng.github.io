@@ -1,5 +1,5 @@
 ---
-import { seriesUrl, storyImage } from "@utils/series";
+import { seriesUrl } from "@utils/series";
 import path from "node:path";
 import type { CollectionEntry } from "astro:content";
 import { getCategoryUrl,getDir,getPostUrlBySlug } from "@utils/url-utils";
@@ -9,11 +9,10 @@ import { Icon } from "astro-icon/components";
 
 interface Props {entry:CollectionEntry<"posts">}
 const {entry}=Astro.props;
-const {title,description,published,category,draft,image}=entry.data;
+const {title,description,published,category,draft,image:cover}=entry.data;
 const date=formatDateToYYYYMMDD(published);
 const href=getPostUrlBySlug(entry.slug);
 const {remarkPluginFrontmatter:meta}=await entry.render();
-const cover=storyImage(image);
 ---
 <article data-story={category || "未分类"}>
     <a href={href} aria-label={title} tabindex="-1" class="art">

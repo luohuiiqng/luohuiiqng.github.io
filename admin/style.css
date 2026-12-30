@@ -525,19 +525,74 @@ summary:focus-visible {
 }
 .table-row {
   display: grid;
-  grid-template-columns: minmax(0, 2.7fr) minmax(95px, 1fr) minmax(120px, 1.22fr) minmax(105px, 1.28fr) 100px;
+  grid-template-columns: 24px minmax(0, 2.7fr) minmax(95px, 1fr) minmax(120px, 1.22fr) minmax(105px, 1.28fr) 100px;
   align-items: center;
   column-gap: 10px;
   color: var(--secondary);
 }
 .listing .heading {
   background: #f6f9f7;
-  height: 49px;
+  min-height: 49px;
   padding: 0 var(--inset);
   border-block: 1px solid var(--line);
   font-size: 13px;
   color: #5b7269;
   font-weight: 500;
+}
+.listing input.check {
+  accent-color: var(--green);
+  width: 16px;
+  height: 16px;
+  margin: 0;
+  cursor: pointer;
+}
+.listing .check:disabled {
+  cursor: not-allowed;
+}
+.listing .check:focus-visible {
+  outline: 3px solid #31ad9180;
+  outline-offset: 2px;
+}
+.listing .heading.selecting {
+  position: sticky;
+  top: 0;
+  z-index: 3;
+  background: var(--mint);
+}
+.listing .batch, .listing .batch-actions, .listing .batch button {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.listing .batch {
+  grid-column: 2 / -1;
+  flex-wrap: wrap;
+  gap: 0 12px;
+  color: var(--green);
+  font-size: 14px;
+  padding-block: 5px;
+}
+.listing .batch-actions {
+  margin-left: auto;
+}
+.listing .batch button {
+  padding: 6px 10px;
+  border-radius: 7px;
+}
+.listing .batch button:hover {
+  background: white;
+}
+.listing .batch .clear {
+  color: var(--secondary);
+  font-size: 13px;
+}
+.listing .entry.chosen {
+  background: #f4faf7;
+  margin-inline: 0;
+  padding-inline: var(--inset);
+}
+.listing .entry.chosen:last-child {
+  border-radius: 0 0 14px 14px;
 }
 .listing .sorting {
   gap: 6px;
@@ -829,7 +884,7 @@ summary:focus-visible {
     min-height: 60px;
   }
   .listing .table-row {
-    grid-template-columns: minmax(0, 2.5fr) minmax(100px, 1fr) minmax(106px, 1fr) 90px;
+    grid-template-columns: 24px minmax(0, 2.5fr) minmax(100px, 1fr) minmax(106px, 1fr) 90px;
   }
   .listing .category {
     display: none;
@@ -883,8 +938,18 @@ summary:focus-visible {
     margin: 0 13px;
     min-height: 83px;
   }
+  .listing {
+    --inset: 13px;
+  }
+  .listing .batch {
+    font-size: 13px;
+  }
+  .listing .batch button {
+    padding: 6px 5px;
+    gap: 5px;
+  }
   .listing .table-row {
-    grid-template-columns: minmax(0, 1fr) 85px 67px;
+    grid-template-columns: 21px minmax(0, 1fr) 82px 67px;
     gap: 4px;
   }
   .listing :is(.when, .sorting, .thumb) {

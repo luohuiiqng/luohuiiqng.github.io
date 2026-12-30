@@ -7,7 +7,7 @@ import sharp from 'sharp'
 const maxBytes = 20 * 1024 * 1024
 const maxPixels = 40_000_000
 const picture = /\.(png|webp|jpe?g|gif|avif)$/i
-const imported = /^img-[a-f0-9]{24}\.(webp|png)$/
+export const imported = /^img-[a-f0-9]{24}\.(webp|png)$/
 const unsafe = /[\\:\p{Cc}]/u
 const markdown = new MarkdownIt({ html: true })
 // Parse unsafe protocols as tokens too, so validation can flag them instead of dropping them.
@@ -128,7 +128,7 @@ export async function relocateImages(article, destinations) {
     article.body = article.body.slice(0, from) + './' + next + article.body.slice(to)
 }
 
-function references(article, strict) {
+export function references(article, strict) {
   const result = new Map()
   function add(src, line) {
     try {

@@ -5,7 +5,6 @@ import { formatDateToYYYYMMDD } from "@utils/date-utils";
 import { getCategoryUrl, getDir } from "@utils/url-utils";
 import { getImage } from "astro:assets";
 import { imageSource } from "./image-source";
-import { storyImage } from "./series";
 
 const buildDay = formatDateToYYYYMMDD(new Date());
 
@@ -57,7 +56,7 @@ export async function getSortedPostsList(): Promise<PostForList[]> {
 	const posts = await getRawSortedPosts();
 	return Promise.all(posts.map(async ({ id, slug, data }) => {
 		const { title, category, published, tags, description, image } = data;
-		const src = image && await imageSource(storyImage(image), "content/posts/" + getDir(id));
+		const src = image && await imageSource(image, "content/posts/" + getDir(id));
 		const cover = typeof src === "string" ? src :
 			(await getImage({ src, width: Math.min(src.width, 360), quality: 82 })).src;
 		return { slug, data: { title, category, published, tags, description }, cover };

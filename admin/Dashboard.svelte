@@ -26,10 +26,13 @@
     ChevronRight,
     PenLine,
     Images,
-    NotebookPen,
+    EyeOff,
+    Undo2,
   } from 'lucide-svelte'
   import { assetUrl, siteUrl, articleUrl, formatSize, formatTime, seriesIndex, seriesLabel } from './shared'
-  import type { Article, Job, Overview } from './shared'
+  import type { Article, Job, Overview, RemovalAction } from './shared'
+  import RemovalDialog from './RemovalDialog.svelte'
+  import SyncRemovals from './SyncRemovals.svelte'
   interface Props {
     page: string
     articles: Article[]
@@ -40,19 +43,23 @@
     act: (kind: string, article?: Article) => void
     retry: (job: Job) => void
     writeInSeries: (name: string) => void
+    reloadAfterChange: (text: string, sync?: boolean) => Promise<void>
   }
 
-  let { page = $bindable(), articles, overview, jobs, checking, tracking, act, retry, writeInSeries }: Props = $props()
+  let { page = $bindable(), articles, overview, jobs, checking, tracking, act, retry, writeInSeries, reloadAfterChange }: Props = $props()
   const nav = [
     ['文章管理', ScrollText],
     ['草稿箱', PenLine],
     ['专栏管理', LibraryBig],
     ['图片库', Picture],
     ['分类与标签', Tags],
+    ['回收站', Trash2],
     ['发布记录', History],
     ['网站设置', SlidersHorizontal],
   ] as const
   const status: Record<string, string> = {
+    local: '仅本机',
+    synced: '已同步',
     writing: '写入中',
     committed: '已提交',
     pushing: '推送中',
@@ -65,6 +72,7 @@
   }
   const info: Record<string, string> = {
     草稿箱: '未发布的新稿保存在这台 Mac 上，可导出文章和配图。',
+    回收站: '恢复后可继续编辑，文章不会自动发布。本地操作不会更改线上页面。',
     专栏管理: '把同一主题的文章排成一组。在文章设置中可以调整篇序、加入或移出专栏。',
     图片库: '按文章查看配图。写作时可以从图库选图，复制到当前草稿。',
     分类与标签: '点击分类或标签查看文章，在文章设置里修改归类。',
@@ -79,7 +87,6 @@
     sort = $state('最近编辑'),
     gallery = $state(''),
     menu = $state(''),
-    trash = $state(false),
     drawer = $state(false)
   let zoom = $state(''),
     zoomName = $state('')
@@ -95,7 +102,6 @@
     page = name
     filter = '全部'
     q = tag = category = series = newSeries = gallery = ''
-    trash = false
     if (name === '发布记录') act('history')
     else act('refresh')
   }
@@ -111,11 +117,12 @@
   }
   const titleOf = (a: Article) => a.title.trim() || '未命名文章'
   function statusOf(a: Article) {
-    if (a.trashed) return '已移除'
+    if (a.trashed) return a.path ? '仓库文章' : '本地草稿'
     if (a.status === 'draft') return '本地草稿'
-    if (!verified) return '待核验'
-    return a.status === 'withdrawn' ? '已撤下' : '已上线'
+    if (a.status === 'withdrawn') return verified ? '已撤下' : '本地撤下'
+    return verified ? '已上线' : '待核验'
   }
+  let trash = $derived(page === '回收站')
   let all = $derived(articles.filter((a) => a.status !== 'source' && !a.trashed))
   let groups = $derived(seriesIndex(all))
   let drafts = $derived(all.filter((a) => a.status === 'draft'))
@@ -131,10 +138,10 @@
     ['有修改', changed],
     ['已撤下', withdrawn],
   ] as const)
-  let categories = $derived(counts(all.map((a) => a.category || '未分类')))
+  let categories = $derived(counts((trash ? archived : all).map((a) => a.category || '未分类')))
   let tags = $derived(counts(all.flatMap((a) => [...new Set(a.tags)])))
   let pool = $derived(
-    page === '草稿箱' ? (trash ? archived : drafts) : tabs.find(([name]) => name === filter)?.[1] || all
+    trash ? archived : page === '草稿箱' ? drafts : tabs.find(([name]) => name === filter)?.[1] || all
   )
   let seriesNames = $derived(trash ? counts(archived.map(a=>a.series.trim()).filter(Boolean)).map(([name])=>name) : [...groups.keys()])
   let rows = $derived(
@@ -157,9 +164,25 @@
     all.filter((a) => !gallery || a.id === gallery).flatMap((a) => a.images.map((img) => ({ a, img })))
   )
   let awaiting = $derived(
-    jobs.find((job) => job.sha && job.sha === overview?.head && !['online', 'withdrawn'].includes(job.status))
+    jobs.find((job) => job.sha && job.sha === overview?.head && !['local', 'synced', 'online', 'withdrawn'].includes(job.status))
   )
+  let pending = $derived(jobs.some(job=>job.localOnly && job.status==='local'))
   let verified = $derived(overview?.verified && !awaiting)
+  // Bind selection to one result set so that changing filters or reloading never targets hidden rows.
+  let selection = $state.raw<{ rows: Article[]; ids: Set<string> }>()
+  let selected = $derived(selection?.rows === rows ? selection.ids : new Set<string>())
+  let eligible = $derived(rows.filter((a) => !a.conflict))
+  let chosen = $derived(eligible.filter((a) => selected.has(a.id)))
+  let manage = $state.raw<{action: RemovalAction; targets: Article[]} | null>(null)
+  function toggle(id: string) {
+    const ids = new Set(selected)
+    if (!ids.delete(id)) ids.add(id)
+    selection = { rows, ids }
+  }
+  function review(action: RemovalAction, targets: Article[]) {
+    menu = ''
+    manage = { action, targets }
+  }
 </script>
 <svelte:window onclick={closeMenu} onkeydown={e=>{if(e.key==='Escape'){menu=zoom='';drawer=false}}}/>
 <div class="desk layout">
@@ -171,9 +194,10 @@
     <nav>
       {#each nav as [name,Icon],i}
         {#if i===0||name==='发布记录'}<div class={["section",{divided:name==='发布记录'}]}>{i===0?'内容':'站点'}</div>{/if}
-        <button class={[{active:page===name}]} onclick={()=>go(name)}>
+        <button class={[{active:page===name}]} aria-current={page===name?'page':undefined} onclick={()=>go(name)}>
           <Icon size={18}/>{name}
-          {#if i<2}<span>{i===0?all.length:drafts.length}</span>{/if}
+          {#if i<2}<span>{i===0?all.length:drafts.length}</span>
+          {:else if name==='回收站'}<span>{archived.length}</span>{/if}
         </button>
       {/each}
     </nav>
@@ -190,17 +214,13 @@
         <div>
           <h1>{page}</h1>
           {#if page==='文章管理'}
-            <p>{verified?online.length+' 篇已上线':online.length+' 篇待核验'}，{drafts.length} 篇草稿。{#if changed.length}另有 {changed.length} 篇文章在本机修改过。{/if}</p>
+            <p>{verified?online.length+' 篇已上线':online.length+' 篇待核验'}，{drafts.length} 篇草稿{#if withdrawn.length}，{withdrawn.length} 篇{verified?'已撤下':'本地撤下'}{/if}。{#if changed.length}另有 {changed.length} 篇文章在本机修改过。{/if}</p>
           {:else}<p>{info[page]}</p>{/if}
         </div>
         {#if page==='文章管理'}
           <button class="plain sync" disabled={checking} onclick={()=>act('verify')} title={overview?.message}>
             <RefreshCw class={checking?'spin':''} size={15}/>
             {checking?'核对线上状态中…':verified?formatTime(overview?.checkedAt)+'核对过线上状态':'重新核对线上状态'}
-          </button>
-        {:else if page==='草稿箱'}
-          <button class="btn" onclick={()=>{trash=!trash;q=category=tag=series=''}}>
-            {#if trash}<NotebookPen size={17}/>查看草稿{:else}<Trash2 size={16}/>回收站 {archived.length}{/if}
           </button>
         {:else if page==='图片库'}
           <select aria-label="按文章筛选图片" bind:value={gallery}><option value="">所有文章</option>{#each all as a}<option value={a.id}>{titleOf(a)}</option>{/each}</select>
@@ -209,40 +229,69 @@
         {/if}
       </div>
       {#if page==='文章管理' && !checking && overview && !verified}
-        <div class="warning"><CircleAlert size={17}/><div>{awaiting?.message||overview.message} {overview.checkedAt?'上次核对时间为 '+formatTime(overview.checkedAt)+'。':''}可继续在本机写作。</div></div>
+        <div class="warning"><CircleAlert size={17}/><div>
+          {awaiting?.message||overview.message} 仍可在本机编辑、撤下或移入回收站。
+          {#if pending}<button class="link" onclick={()=>go('发布记录')}>检查待同步的更改 <ChevronRight size={14}/></button>{/if}
+        </div></div>
       {/if}
 
-      {#if page==='文章管理'||page==='草稿箱'}
+      {#if page==='文章管理'||page==='草稿箱'||trash}
         <section class="panel listing">
           <div class="tools">
             {#if page==='文章管理'}
               <div class="tabs">{#each tabs as [name,items]}
-                <button class={[{selected:filter===name}]} onclick={()=>filter=name}>{!verified&&name==='已上线'?'待核验':name} {items.length}</button>
+                <button class={[{selected:filter===name}]} onclick={()=>filter=name}>{!verified&&name==='已上线'?'待核验':!verified&&name==='已撤下'?'本地撤下':name} {items.length}</button>
               {/each}</div>
             {:else}<strong>{trash?'本机回收站':'本地草稿'}　{pool.length}</strong>{/if}
             <div class="filters">
               <label class="search"><Search size={17}/><input aria-label="搜索文章" placeholder="搜索文章、标签或专栏" bind:value={q}/>
                 {#if q}<button aria-label="清空搜索" onclick={()=>q=''}><X size={15}/></button>{/if}
               </label>
-              <label class="pick"><select aria-label="筛选分类" bind:value={category}><option value="">全部分类</option>{#each categories as [c]}<option>{c}</option>{/each}</select><ChevronDown size={15}/></label>
+              <label class="pick"><select aria-label="筛选分类" bind:value={category}><option value="">全部分类</option>{#each categories as [c]}<option>{c}</option>{/each}{#if category && !categories.some(([c])=>c===category)}<option>{category}</option>{/if}</select><ChevronDown size={15}/></label>
               {#if seriesNames.length || series}
                 <label class="pick"><select aria-label="筛选专栏" bind:value={series}>
                   <option value="">全部专栏</option>
                   {#each seriesNames as name}<option value={name}>{name}</option>{/each}
+                  {#if series && !seriesNames.includes(series)}<option>{series}</option>{/if}
                 </select><ChevronDown size={15}/></label>
               {/if}
             </div>
           </div>
           {#if tag}<button class="tag" onclick={()=>tag=''}>标签 · {tag}<X size={14}/></button>{/if}
-          <div class="table-row heading">
-            <span>文章</span><span class="category">分类</span><span>状态</span>
-            <button class="sorting" title="切换排序方式" onclick={()=>sort=sort==='最近编辑'?'发布时间':'最近编辑'}>{sort}<ArrowDownWideNarrow size={14}/></button>
-            <span>操作</span>
+          <div class={['table-row heading',{selecting:chosen.length>0}]}>
+            <input class="check" type="checkbox" aria-label="全选当前筛选结果" title="全选当前筛选结果，跳过有冲突的文章"
+              disabled={!eligible.length} checked={chosen.length>0 && chosen.length===eligible.length}
+              indeterminate={chosen.length>0 && chosen.length<eligible.length}
+              onchange={(e)=>selection=e.currentTarget.checked ? {rows,ids:new Set(eligible.map(a=>a.id))} : undefined}/>
+            {#if chosen.length}
+              <div class="batch">
+                <strong aria-live="polite">已选 {chosen.length} 篇</strong>
+                <button class="clear" onclick={()=>selection=undefined}>取消选择</button>
+                <div class="batch-actions">
+                  {#if trash}
+                    <button onclick={()=>review('restore',chosen)}><Undo2 size={15}/>恢复</button>
+                    <button class="danger" onclick={()=>review('purge',chosen)}><Trash2 size={15}/>永久删除</button>
+                  {:else}
+                    {#if chosen.every(a=>a.status==='published')}
+                      <button onclick={()=>review('withdraw',chosen)}><EyeOff size={15}/>本地撤下</button>
+                    {/if}
+                    <button class="danger" onclick={()=>review('trash',chosen)}><Trash2 size={15}/>移入回收站</button>
+                  {/if}
+                </div>
+              </div>
+            {:else}
+              <span>文章</span><span class="category">分类</span><span>{trash?'来源':'状态'}</span>
+              <button class="sorting" title="切换排序方式" onclick={()=>sort=sort==='最近编辑'?'发布时间':'最近编辑'}>{sort}<ArrowDownWideNarrow size={14}/></button>
+              <span>操作</span>
+            {/if}
           </div>
           {#each rows as a (a.id)}
             {const img=$derived(cover(a))}
-            <div class="table-row entry">
-              <button class="article" onclick={()=>action(a.trashed?'restore':'edit',a)}>
+            <div class={['table-row entry',{chosen:selected.has(a.id)}]}>
+              <input type="checkbox" class="check" aria-label={'选择 · '+titleOf(a)}
+                disabled={a.conflict} title={a.conflict?'请先处理原文冲突':undefined}
+                checked={selected.has(a.id)} onchange={()=>toggle(a.id)}/>
+              <button class="article" disabled={trash&&a.conflict} onclick={()=>trash?review('restore',[a]):action('edit',a)}>
                 <span class="thumb">{#if img}<img src={assetUrl(a.id,img.path)} alt=""/>{:else}<FileText size={21} strokeWidth={1.6}/>{/if}</span>
                 <span class="text"><strong>{titleOf(a)}</strong><small>
                   {#if a.series}<span class="series-label">{seriesLabel(a)}</span>{/if}
@@ -251,14 +300,14 @@
               </button>
               <span class="category">{a.category||'未分类'}</span>
               <div class="state">
-                <span class={["pill",{live:verified&&a.status==='published'}]}>
+                <span class={["pill",{live:!trash&&verified&&a.status==='published'}]}>
                   {statusOf(a)}
                 </span>
                 {#if a.conflict}<small>原文有变化</small>{:else if a.modified&&a.path}<small>有本地修改</small>{/if}
               </div>
               <span class="when">{sort==='最近编辑'?formatTime(a.editedAt):a.published||'未设置'}</span>
               <div class="actions">
-                <button class="link" onclick={()=>action(a.trashed?'restore':'edit',a)}>{a.trashed?'恢复':a.path?'编辑':'继续写'}</button>
+                <button class="link" disabled={trash&&a.conflict} onclick={()=>trash?review('restore',[a]):action('edit',a)}>{trash?'恢复':a.path?'编辑':'继续写'}</button>
                 <div class="more">
                   <button class="plain" aria-label={'更多操作 · '+titleOf(a)} aria-expanded={menu===a.id} onclick={()=>menu=menu===a.id?'':a.id}><Ellipsis size={22}/></button>
                   {#if menu===a.id}
@@ -266,10 +315,15 @@
                       {#if a.status==='published'}<a href={articleUrl(a)} target="_blank" rel="noreferrer">查看线上原文 <ArrowUpRight size={15}/></a>{/if}
                       {#if a.path&&a.modified}<button onclick={()=>action('compare',a)}>比较版本</button>{/if}
                       <button onclick={()=>action('export',a)}>导出 Markdown 和图片</button>
-                      {#if !a.trashed}
+                      {#if trash}
+                        <button class="danger" disabled={a.conflict} onclick={()=>review('purge',[a])}>永久删除</button>
+                      {:else}
                         {#if a.path&&a.modified}<button onclick={()=>action('discard',a)}>放弃本地修改</button>{/if}
-                        {#if !a.path}<button class="danger" onclick={()=>action('trash',a)}>移入回收站</button>
-                        {:else if a.status==='published'}<button class="danger" onclick={()=>action('withdraw',a)}>检查并撤下</button>{/if}
+                        {#if a.status==='published'}
+                          <button disabled={a.conflict} onclick={()=>action('withdraw',a)}>检查并撤下线上文章</button>
+                          <button disabled={a.conflict} onclick={()=>review('withdraw',[a])}>本地撤下</button>
+                        {/if}
+                        <button class="danger" disabled={a.conflict} onclick={()=>review('trash',[a])}>移入回收站</button>
                       {/if}
                     </div>
                   {/if}
@@ -355,6 +409,7 @@
           <section class="panel empty"><Images size={32}/>这{gallery?'篇文章':'里'}还没有图片。编辑文章时可以拖放照片或粘贴截图。</section>
         {/if}
       {:else if page==='发布记录'}
+        <SyncRemovals {jobs} ondone={(text:string)=>reloadAfterChange(text,true)}/>
         {#each jobs as job}
           <section class="panel pad job">
             <div class="row">
@@ -380,3 +435,7 @@
   </div>
   {#if zoom}<button class="lightbox" onclick={()=>zoom=''}><img src={zoom} alt={zoomName}/><X size={24}/></button>{/if}
 </div>
+{#if manage}
+  <RemovalDialog {...manage} onback={refresh=>{manage=null;if(refresh)act('refresh')}}
+    onapplied={text=>{manage=null;selection=undefined;void reloadAfterChange(text)}}/>
+{/if}

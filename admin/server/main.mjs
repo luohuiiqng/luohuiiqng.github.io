@@ -53,16 +53,26 @@ const release = createReleaseService({
   root,
   stateDir,
   siteUrl,
+  articles,
   onCommitted: ({ planId, version, action, sha }) =>
     action === 'settings'
       ? settings.onCommitted(planId, version, sha)
       : articles.onCommitted(planId, version, action, sha),
 })
+await release.recoverRemovals()
+// Keep reads (including image requests) and autosaves out of the short window
+// between changing HEAD and reconciling the private article records.
+let articleQueue = Promise.resolve()
+function accessArticles(fn) {
+  const result = articleQueue.then(fn)
+  articleQueue = result.catch(() => {})
+  return result
+}
 const message = (text, status = 400) => Object.assign(new Error(text), { status })
 async function makePlan({ id, version, action }, preview = false) {
   if (action === 'settings') return settings.plan(id, version, preview)
   if (!['publish', 'update', 'withdraw'].includes(action)) throw message('操作无效。')
-  return articles.plan(id, version, preview ? 'preview' : action)
+  return accessArticles(() => articles.plan(id, version, preview ? 'preview' : action))
 }
 
 async function prepare(data) {
@@ -92,7 +102,7 @@ async function prepare(data) {
   return { ...checked, entries, title: plan.title }
 }
 let previews
-async function api(method, d, raw) {
+async function articleApi(method, d, raw) {
   switch (method) {
     case 'list':
       return articles.list()
@@ -110,6 +120,10 @@ async function api(method, d, raw) {
       return articles.trash(d.id, d.version)
     case 'restore':
       return articles.restore(d.id, d.version)
+    case 'prepareRemoval':
+      return release.prepareRemoval(d)
+    case 'applyRemoval':
+      return release.applyRemoval(d)
     case 'discard':
       return articles.discard(d.id, d.version)
     case 'upload':
@@ -120,6 +134,18 @@ async function api(method, d, raw) {
       return articles.deleteImage(d.id, d.name)
     case 'export':
       return zipSync(await articles.exportFiles(d.id, d.version, d.article), { level: 0 })
+    default:
+      throw message('未找到对应操作。', 404)
+  }
+}
+async function api(method, d, raw) {
+  switch (method) {
+    case 'prepareRemovalSync':
+      return release.prepareRemovalSync()
+    case 'syncRemovals':
+      return release.syncRemovals(d)
+    case 'previewSite':
+      return previews.serve(await release.previewSite(), 0)
     case 'settings':
       return settings.get(d.id)
     case 'saveSettings':
@@ -145,7 +171,7 @@ async function api(method, d, raw) {
     case 'retry':
       return release.retry(d.id)
     default:
-      throw message('未找到对应操作。', 404)
+      return accessArticles(() => articleApi(method, d, raw))
   }
 }
 
@@ -182,7 +208,9 @@ const server = createServer(async (req, res) => {
       if (path !== '/api/image') throw message('页面不存在。', 404)
       if (query.s !== session) throw message('会话已失效。', 403)
       const bytes =
-        query.id === 'avatar' ? settings.avatar(query.name) : await articles.asset(query.id, query.name)
+        query.id === 'avatar'
+          ? settings.avatar(query.name)
+          : await accessArticles(() => articles.asset(query.id, query.name))
       return send(bytes, mime[extname(query.name).toLowerCase()] || 'application/octet-stream')
     }
     if (req.method !== 'POST' || req.headers.origin !== origin || req.headers['x-admin-session'] !== session)
