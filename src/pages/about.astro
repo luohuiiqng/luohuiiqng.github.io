@@ -1,25 +1,61 @@
 ---
-
 import { getEntry, render } from "astro:content";
+import ImageWrapper from "@components/misc/ImageWrapper.astro";
 import Markdown from "@components/misc/Markdown.astro";
 import I18nKey from "../i18n/i18nKey";
 import { i18n } from "../i18n/translation";
 import MainGridLayout from "../layouts/MainGridLayout.astro";
+import { profileConfig } from "../config";
+import { url } from "../utils/url-utils";
 
 const aboutPost = await getEntry("spec", "about");
-
 if (!aboutPost) {
 	throw new Error("About page content not found");
 }
 
 const { Content } = await render(aboutPost);
+const { avatar, name, bio, links } = profileConfig;
 ---
-<MainGridLayout title={i18n(I18nKey.about)} description={i18n(I18nKey.about)}>
-    <div class="flex w-full rounded-[var(--radius-large)] overflow-hidden relative min-h-32">
-        <div class="card-base z-10 px-9 py-6 relative w-full ">
-            <Markdown class="mt-2">
-                <Content />
-            </Markdown>
-        </div>
-    </div>
+<MainGridLayout title={i18n(I18nKey.about)} description={bio || i18n(I18nKey.about)}>
+    <article class="about">
+        <header class="byline">
+            {avatar && <ImageWrapper src={avatar} alt="" class="rounded-full w-20 h-20 shrink-0" />}
+            <div>
+                <strong>{name}</strong>
+                {bio && <p>{bio}</p>}
+                {links.length > 0 && <div class="links">
+                    {links.map(link => <a href={link.url} rel="me noopener" target="_blank">{link.name}</a>)}
+                </div>}
+            </div>
+        </header>
+        <Markdown class="letter">
+            <Content />
+        </Markdown>
+        <a class="browse" href={url("/archive/")}>
+            浏览全部文章
+            <svg width="19" height="19" viewBox="0 0 20 20" aria-hidden="true">
+                <path d="M3 10h14m-6-6 6 6-6 6" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+        </a>
+    </article>
 </MainGridLayout>
+
+<style>
+    .about { margin: clamp(2rem, 5vw, 4rem) auto 0; max-width: 45rem; color: var(--ink); }
+    .byline { display: flex; align-items: center; gap: 1.5rem; padding-bottom: 2.2rem; margin-bottom: 2.5rem; border-bottom: 1px solid var(--rule); }
+    .byline strong { font: 600 1.45rem/1.45 var(--serif); letter-spacing: .05em; }
+    .byline p { margin: .42rem 0 0; font-size: .96rem; color: var(--muted); line-height: 1.85; }
+    .byline div { overflow-wrap: anywhere; }
+    .about :global(.letter) { color: var(--ink); font-size: clamp(1rem, 1.2vw, 1.125rem); line-height: 2; }
+    .about :global(.letter h1), .about :global(.letter h2) { color: var(--ink); font-family: var(--serif); font-weight: 600; letter-spacing: .045em; }
+    .about :global(.letter h1) { font-size: clamp(1.9rem, 3vw, 2.45rem); margin-bottom: .85em; }
+    .about :global(.letter h2) { font-size: 1.4em; margin: 1.5em 0 .75em; }
+    .about :global(.letter p) { margin: 1em 0; }
+    .links, .browse { display: inline-flex; align-items: center; gap: .6rem; font-size: .95rem; color: var(--accent); margin-top: .75rem; }
+    .links { display: flex; flex-wrap: wrap; gap: 1rem; }
+    .links a:hover, .browse:hover { text-decoration: underline; text-underline-offset: .35em; }
+    @media (max-width: 560px) {
+        .byline { flex-direction: column; text-align: center; gap: .7rem; margin-bottom: 2rem; padding-bottom: 1.8rem; }
+        .links { justify-content: center; }
+    }
+</style>

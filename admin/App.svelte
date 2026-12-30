@@ -1,7 +1,7 @@
 <script lang="ts">
   import { onMount } from 'svelte'
   import { ArrowLeft, Download, RefreshCw, X, AlertTriangle, LoaderCircle } from 'lucide-svelte'
-  import { ApiError, call, download, message } from './shared'
+  import { ApiError, call, download, message, nextSeriesOrder, seriesIndex, seriesLabel } from './shared'
   import type { Article, Overview, Job, Target } from './shared'
   import Editor from './Editor.svelte'
   import Dashboard from './Dashboard.svelte'
@@ -159,6 +159,18 @@
     saveState = a.path && !a.modified ? '与仓库一致' : '已保存到本机'
     dirty = false
   }
+  function writeInSeries(name: string) {
+    const series = name.trim()
+    if (!series) return
+    void run(async () => {
+      const draft = await call<Article>('create')
+      draft.series = series
+      draft.seriesOrder = nextSeriesOrder(seriesIndex(articles).get(series))
+      open(draft)
+      changed()
+      await save()
+    })
+  }
   function act(kind: string, a?: Article) {
     if (kind === 'verify') return void verify()
     if (kind === 'history') return void refreshJobs()
@@ -247,6 +259,7 @@
       a.title,
       a.slug,
       a.category,
+      '所属专栏　' + (seriesLabel(a) || '无'),
       a.tags.join(' · '),
       a.published,
       a.updated,
@@ -276,7 +289,7 @@
     {:else if settings}
       <SettingsPage onback={back} oninspect={(mode,target)=>operation={mode,target}} {notify}/>
     {:else}
-      <Dashboard bind:page {articles} {jobs} {overview} {checking} {tracking} {act} {retry}/>
+      <Dashboard bind:page {articles} {jobs} {overview} {checking} {tracking} {act} {retry} {writeInSeries}/>
     {/if}
   </div>
   {#if operation}

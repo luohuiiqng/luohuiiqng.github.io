@@ -519,7 +519,7 @@
   background: var(--ed-line);
   margin: 3px 0;
 }
-.ed input:is([type='text'], [type='date']),
+.ed input:is([type='text'], [type='date'], [type='number']),
 .ed textarea:not(.ed-title) {
   color: var(--ed-ink);
   font: inherit;
@@ -543,7 +543,7 @@
   background: #f5f8f6;
   color: var(--ed-faint);
 }
-.ed input:is([type='text'], [type='date']):focus,
+.ed input:is([type='text'], [type='date'], [type='number']):focus,
 .ed textarea:not(.ed-title):focus {
   outline: none;
   border-color: var(--ed-accent);
@@ -568,6 +568,51 @@
 }
 .ed-pair > :only-child {
   grid-column: 1/-1;
+}
+.ed-series {
+  display: grid;
+  gap: 9px;
+  font-size: 13px;
+}
+.ed-series-inputs {
+  display: grid;
+  grid-template-columns: minmax(0,1fr) 84px;
+  gap: 12px;
+}
+.ed-series .invalid, .ed-series input[aria-invalid='true'] {
+  color: var(--ed-warn);
+  border-color: currentColor;
+}
+.ed-series ol {
+  max-height: 145px;
+  overflow: auto;
+  background: #f5f8f6;
+  border-radius: 9px;
+  color: var(--ed-muted);
+  padding: 4px;
+  margin: 0;
+}
+.ed-series li {
+  display: grid;
+  grid-template-columns: 32px minmax(0,1fr) auto;
+  gap: 7px;
+  align-items: center;
+  border-radius: 6px;
+  padding: 6px;
+}
+.ed-series li span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.ed-series li span:first-child {
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+}
+.ed-series .current {
+  color: var(--ed-accent);
+  background: var(--ed-tint);
+  font-weight: 600;
 }
 .ed-row {
   justify-content: space-between;

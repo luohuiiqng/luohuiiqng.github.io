@@ -52,6 +52,16 @@
           "type": "string"
         },
         {
+          "title": "所属专栏",
+          "name": "series",
+          "type": "string"
+        },
+        {
+          "title": "专栏篇序",
+          "name": "seriesOrder",
+          "type": "number"
+        },
+        {
           "title": "draft",
           "name": "draft",
           "type": "boolean"

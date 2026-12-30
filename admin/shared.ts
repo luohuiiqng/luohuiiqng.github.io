@@ -18,6 +18,8 @@ export type Article = {
   published: string
   updated: string
   category: string
+  series: string
+  seriesOrder: number | null
   tags: string[]
   image: string
   path: string
@@ -28,6 +30,37 @@ export type Article = {
   images: Asset[]
   conflict?: boolean
 }
+
+export function seriesLabel(a: Article) {
+  const name = a.series.trim()
+  return name ? name + (a.seriesOrder == null ? '' : ' · 篇序 ' + a.seriesOrder) : ''
+}
+
+export function seriesIndex(articles: Article[]) {
+  const groups = new Map<string, Article[]>()
+  for (const a of articles) {
+    const name = a.series.trim()
+    if (!name || a.status === 'source' || a.trashed) continue
+    if (!groups.has(name)) groups.set(name, [])
+    groups.get(name)!.push(a)
+  }
+  for (const group of groups.values()) {
+    group.sort((a, b) =>
+      (a.seriesOrder ?? Infinity) - (b.seriesOrder ?? Infinity) ||
+      a.published.localeCompare(b.published) ||
+      (a.slug < b.slug ? -1 : a.slug > b.slug ? 1 : 0)
+    )
+  }
+  return new Map([...groups].sort(([a], [b]) => a.localeCompare(b, 'zh-CN')))
+}
+
+// If any previous entries are unnumbered, a number would insert this draft before them.
+export function nextSeriesOrder(group: Article[] = []) {
+  if (!group.length) return 1
+  const last = group.at(-1)?.seriesOrder
+  return last != null && last > 0 && Number.isSafeInteger(last + 1) ? last + 1 : null
+}
+
 export type ProfileLink = { name: string; url: string; icon: string }
 export type Settings = {
   id: 'site' | 'about'

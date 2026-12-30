@@ -209,3 +209,115 @@ test('edits to tracked pictures cannot silently change the review', async (t) =>
   writeFileSync(join(root, path), await sample(90))
   await assert.rejects(service.plan(article.id, article.version, 'update'), /同名文件不同/)
 })
+
+test('legacy drafts and articles gain optional series fields without rewriting stored drafts or unrelated YAML', async (t) => {
+  const { service, open, stateDir } = fixture(t)
+  const [oldPost] = await service.list()
+  const fresh = await service.create()
+  const record = join(stateDir, 'articles', fresh.id + '.json')
+  const legacy = JSON.parse(readFileSync(record, 'utf8'))
+  delete legacy.series
+  delete legacy.seriesOrder
+  writeFileSync(record, JSON.stringify(legacy))
+  const draft = await open().get(fresh.id)
+  assert.equal(draft.series, '')
+  assert.equal(draft.seriesOrder, null)
+  assert.deepEqual(JSON.parse(readFileSync(record, 'utf8')), legacy)
+  const saved = await service.save({ ...legacy, title: '普通文章', slug: 'plain-note' })
+  const plan = await service.plan(saved.id, saved.version, 'publish')
+  assert.doesNotMatch(plan.files[posts + 'plain-note/index.md'].toString(), /series/)
+  const revised = await service.save({ ...oldPost, title: '改一个标题' })
+  const update = await service.plan(revised.id, revised.version, 'update')
+  assert.equal(update.files[old].toString(), markdown.replace('旧标题', '"改一个标题"'))
+})
+
+test('save, export, preview, publish and remove series metadata without changing the article URL', async (t) => {
+  const { service, open, commit } = fixture(t)
+  const draft = await service.create()
+  const saved = await service.save({
+    ...draft,
+    title: '如何阅读',
+    slug: 'reading',
+    series: '  学习笔记: #1  ',
+    seriesOrder: 12,
+  })
+  assert.equal(saved.series, '学习笔记: #1')
+  assert.equal((await open().get(saved.id)).seriesOrder, 12)
+  const seriesYaml = 'series: "学习笔记: #1"\nseriesOrder: 12\n'
+  const exported = await service.exportFiles(saved.id, saved.version)
+  assert.ok(exported['index.md'].toString().includes(seriesYaml + 'draft: true'))
+  const preview = await service.plan(saved.id, saved.version, 'preview')
+  const release = await service.plan(saved.id, saved.version, 'publish')
+  assert.equal(release.route, '/posts/reading/')
+  const file = posts + 'reading/index.md'
+  const raw = release.files[file].toString()
+  assert.ok(raw.includes(seriesYaml + 'draft: false'))
+  assert.deepEqual(preview.files, release.files)
+  await service.onCommitted(saved.id, saved.version, 'publish', commit(release.files))
+  const article = await service.get(saved.id)
+  assert.equal(article.seriesOrder, 12)
+  assert.equal(article.modified, false)
+  const auto = await service.save({ ...article, seriesOrder: null })
+  assert.equal(auto.modified, true)
+  const changed = await service.plan(auto.id, auto.version, 'update')
+  assert.equal(changed.files[file].toString(), raw.replace('seriesOrder: 12\n', ''))
+  const removed = await service.save({ ...auto, series: '  ', seriesOrder: 12 })
+  assert.equal(removed.seriesOrder, null)
+  const detached = await service.plan(removed.id, removed.version, 'update')
+  assert.equal(detached.route, release.route)
+  assert.equal(detached.files[file].toString(), raw.replace(seriesYaml, ''))
+})
+
+test('series order is optional, temporary numbers autosave and invalid values cannot be published or previewed', async (t) => {
+  const { service } = fixture(t)
+  const [original] = await service.list()
+  let note = await service.save({ ...original, series: '学习笔记' })
+  const initial = await service.plan(note.id, note.version, 'update')
+  assert.doesNotMatch(initial.files[old].toString(), /seriesOrder/)
+  await assert.rejects(service.save({ ...note, seriesOrder: 'x' }), /seriesOrder/)
+  for (const seriesOrder of [0, -1, 1.5, Number.MAX_SAFE_INTEGER + 1]) {
+    note = await service.save({ ...note, seriesOrder })
+    for (const action of ['preview', 'update'])
+      await assert.rejects(service.plan(note.id, note.version, action), /专栏顺序/)
+  }
+  const hidden = await service.plan(note.id, note.version, 'withdraw')
+  assert.equal(hidden.files[old].toString(), markdown.replace('draft: false', 'draft: true'))
+})
+
+test('import and withdrawal keep hand-authored series, private changes and inline comments separate', async (t) => {
+  const { root, commit, service, open, stateDir } = fixture(t)
+  const raw = markdown
+    .replace('tags:', 'series: 原专栏 # keep series\nseriesOrder: 8 # keep order\ntags:')
+    .replaceAll('\n', '\r\n')
+  commit({ [old]: raw })
+  writeFileSync(join(root, posts + 'private.md'), raw.replace('draft: false', 'draft: true'))
+  const [article, source] = await service.list()
+  const copy = await service.importSource(source.id)
+  assert.equal(copy.series, '原专栏')
+  assert.equal(copy.seriesOrder, 8)
+  const reset = await service.save({ ...copy, series: '' })
+  const exported = await service.exportFiles(reset.id, reset.version)
+  assert.equal(
+    exported['index.md'].toString(),
+    raw.replace('draft: false', 'draft: true').replace('series: 原专栏', '').replace('seriesOrder: 8', '')
+  )
+  await service.get(article.id)
+  const file = join(stateDir, 'articles', article.id + '.json')
+  const record = JSON.parse(readFileSync(file, 'utf8'))
+  delete record.series
+  delete record.seriesOrder
+  writeFileSync(file, JSON.stringify(record))
+  const recovered = await open().get(article.id)
+  assert.equal(recovered.series, '原专栏')
+  assert.equal(recovered.seriesOrder, 8)
+  const legacyEdit = await service.save({ ...record, body: '本地修订' })
+  assert.equal(legacyEdit.series, '原专栏')
+  assert.equal(legacyEdit.seriesOrder, 8)
+  const revision = await service.save({ ...legacyEdit, series: '本机修改', seriesOrder: 2 })
+  const withdrawal = await service.plan(revision.id, revision.version, 'withdraw')
+  assert.equal(withdrawal.files[old].toString(), raw.replace('draft: false', 'draft: true'))
+  await service.onCommitted(revision.id, revision.version, 'withdraw', commit(withdrawal.files))
+  assert.equal((await open().get(revision.id)).series, '本机修改')
+  assert.equal((await open().get(revision.id)).seriesOrder, 2)
+  assert.equal((await service.baseline(revision.id)).seriesOrder, 8)
+})

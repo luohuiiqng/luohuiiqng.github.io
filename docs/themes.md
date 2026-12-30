@@ -7,7 +7,7 @@
 ## 首版取舍
 
 - **中文与身份**　使用简体中文（`zh_CN`），站名为「页边集」。个人资料卡采用[荷叶少女系列](illustrations.md)的方形头像。
-- **页面与功能**　首页启用插画轮播，保留文章卡片、侧边栏、分类、标签、按年归档、分页、原版目录、Pagefind 搜索、明暗模式和 RSS。文章封面可独立更换或留空。
+- **页面与功能**　首页启用插画轮播，提供文章网格与列表、专栏、分类、标签、按年归档、分页、原版目录、Pagefind 搜索、明暗模式和 RSS。文章封面可独立更换或留空。
 - **维护范围**　首版不额外开发独立标签页、搜索页或手机目录。评论、统计与更多栏目等有实际需求时再评估。
 
 ## 修改入口
@@ -19,8 +19,8 @@
 | 文章许可与代码主题 | [src/config.ts](../src/config.ts) 的 `licenseConfig`、`expressiveCodeConfig` | 公开文章的授权方式由作者决定。 |
 | 中文界面文案 | [src/i18n/languages/zh_CN.ts](../src/i18n/languages/zh_CN.ts) | 同时检查手机菜单、搜索框和图标的辅助文字。 |
 | 首页篇数 | [src/constants/constants.ts](../src/constants/constants.ts) 的 `PAGE_SIZE` | 上游默认 8。改动后用跨页的文章数量验证分页。 |
-| 文章与关于页 | `src/content/posts/`、`src/content/spec/about.md` | 字段定义见 [src/content/config.ts](../src/content/config.ts)。分类用 `category`，标签用 `tags`。 |
-| 页面布局与目录 | [MainGridLayout.astro](../src/layouts/MainGridLayout.astro)、[TOC.astro](../src/components/widget/TOC.astro) | 保留侧栏与目录断点，检查不同宽度下的阅读体验。 |
+| 文章与关于页 | `src/content/posts/`、`src/content/spec/about.md` | 字段定义见 [src/content/config.ts](../src/content/config.ts)。分类用 `category`，标签用 `tags`，专栏用 `series` 和 `seriesOrder`。 |
+| 页面布局与目录 | [MainGridLayout.astro](../src/layouts/MainGridLayout.astro)、[TOC.astro](../src/components/widget/TOC.astro) | 保留文章网格与目录断点，检查不同宽度下的阅读体验。 |
 | 站点地址与链接 | [astro.config.mjs](../astro.config.mjs)、[url-utils.ts](../src/utils/url-utils.ts) | 切换仓库名或域名后，复查文章、筛选、静态资源、搜索结果和订阅地址。 |
 
 ## 授权与升级

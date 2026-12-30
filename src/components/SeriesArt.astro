@@ -1,0 +1,22 @@
+---
+import { bookArt, type SeriesBook } from "@utils/series";
+import ImageWrapper from "./misc/ImageWrapper.astro";
+import { Icon } from "astro-icon/components";
+
+interface Props { book: SeriesBook }
+const {book} = Astro.props;
+const art = bookArt(book);
+---
+<div class="volume" aria-hidden="true">
+    <div class="illustration">
+        {art ? <ImageWrapper {...art} alt="" class="w-full h-full" thumbnail /> : <Icon name="material-symbols:auto-stories-outline-rounded"/>}
+    </div>
+</div>
+<style>
+    .volume{position:relative;isolation:isolate;padding:0 0 7px 7px;}
+    .volume::before,.volume::after,.illustration{border-radius:6px 15px 15px 6px}
+    .volume::before,.volume::after{content:"";position:absolute;inset:5px 3px 3px 5px;background:var(--paper);border:1px solid color-mix(in srgb,var(--accent) 22%,var(--rule));z-index:-1;}
+    .volume::before{inset:9px 6px 0 2px;background:var(--tint);box-shadow:0 9px 18px #1738220c}
+    .illustration{display:grid;place-items:center;position:relative;overflow:hidden;aspect-ratio:1.56;background:linear-gradient(132deg,var(--tint),color-mix(in srgb,var(--accent) 28%,var(--paper)));color:var(--accent);font-size:56px;}
+    .illustration::after{content:"";inset:0;position:absolute;background:linear-gradient(90deg,#112f3730,transparent 3%,#1f201b28 4%,#ffffff66 4.5%,transparent 5%);}
+</style>

@@ -33,6 +33,7 @@
     copyImage,
     deleteImage,
     formatSize,
+    seriesIndex,
     siteUrl,
     message,
     type Article,
@@ -136,6 +137,15 @@
   }
   function setCover(path: string) {
     writer.setCover(article.image, path)
+  }
+  function setSeries(value: string) {
+    article.series = value
+    if (!value.trim()) article.seriesOrder = null
+    onchange()
+  }
+  function setOrder(input: HTMLInputElement) {
+    article.seriesOrder = input.value === '' ? null : input.valueAsNumber
+    onchange()
   }
   function adjustAlt(pic: Picture, value: string) {
     if (pic.alt !== value) writer.editAlt(pic, value)
@@ -263,6 +273,11 @@
       return
     }
     if (action !== onback) {
+      if (badOrder) {
+        expose('settings')
+        tick().then(() => properties?.querySelector<HTMLInputElement>('#ed-order')?.focus())
+        return
+      }
       const missing = pictures.find(
         (pic) => !/^https?:\/\//i.test(pic.path) && !article.images.some((asset) => asset.path === pic.path)
       )
@@ -363,6 +378,17 @@
   )
   let shown = $derived(showUnused ? unused : article.images)
   let categories = $derived([...new Set(articles.flatMap((a) => (a.category ? [a.category] : [])))])
+  let series = $derived(article.series.trim())
+  let groups = $derived(seriesIndex(articles))
+  let chapters = $derived(
+    series ? seriesIndex([...articles.filter(a=>a.id!==article.id), article]).get(series) || [] : []
+  )
+  let badOrder = $derived(
+    article.seriesOrder != null && (!Number.isSafeInteger(article.seriesOrder) || article.seriesOrder < 1)
+  )
+  let sameOrder = $derived(
+    article.seriesOrder != null && chapters.some(a=>a.id!==article.id && a.seriesOrder===article.seriesOrder)
+  )
   let library = $derived(
     articles
       .filter((a) => a.id !== article.id && a.status !== 'source' && !a.trashed && a.images.length)
@@ -461,6 +487,40 @@
               <input type="text" list="ed-categories" placeholder="输入或选择分类" bind:value={article.category} oninput={onchange} />
               <datalist id="ed-categories">{#each categories as category}<option value={category}></option>{/each}</datalist>
             </label>
+            <div class="ed-series">
+              <div class="ed-series-inputs">
+                <label>专栏名称
+                  <input type="text" list="ed-series" aria-label="专栏名称" placeholder="输入或选择专栏" value={article.series}
+                    oninput={event=>setSeries(event.currentTarget.value)} onblur={()=>article.series=series} />
+                  <datalist id="ed-series">{#each [...groups.keys()] as name}<option value={name}></option>{/each}</datalist>
+                </label>
+                <label>篇序
+                  <input id="ed-order" type="number" aria-label="专栏篇序" aria-invalid={badOrder}
+                    placeholder="自动" min="1" step="1" disabled={!series} value={article.seriesOrder}
+                    oninput={event=>setOrder(event.currentTarget)} />
+                </label>
+              </div>
+              {#if series}
+                {#if badOrder}
+                  <span class="ed-hint invalid" role="alert">篇序请填写正整数，或留空自动排序。</span>
+                {:else}
+                  <span class="ed-hint">{sameOrder?'已有相同篇序，将按发布日期从早到晚排列。':'篇序小的在前，留空排在最后，按发布日期排序。'}</span>
+                {/if}
+                <div class="ed-row">
+                  <strong>本机目录 · {chapters.length} 篇</strong>
+                  <button class="ed-link" aria-label="移出专栏" onclick={()=>setSeries('')}>移出专栏</button>
+                </div>
+                <ol>
+                  {#each chapters as a (a.id)}
+                    <li class={{current:a.id===article.id}}>
+                      <span>{a.seriesOrder ?? '自动'}</span>
+                      <span title={a.title}>{a.title || '未命名文章'}</span>
+                      <small>{a.id===article.id?'本文':a.status==='draft'?'草稿':a.status==='withdrawn'?'已撤下':''}</small>
+                    </li>
+                  {/each}
+                </ol>
+              {/if}
+            </div>
             <label>标签
               <input type="text" placeholder="多个标签用逗号分隔" bind:value={tags}
                 oninput={event => {article.tags = [...new Set(event.currentTarget.value.split(/[,，]/).map(t => t.trim()).filter(Boolean))]; onchange()}} />

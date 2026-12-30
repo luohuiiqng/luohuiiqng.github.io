@@ -78,10 +78,11 @@ function onInput(event: Event, desktop: boolean) {
       dark:bg-white/5 dark:hover:bg-white/10 dark:focus-within:bg-white/10
 ">
     <Icon icon={searchIcon} class="absolute text-[1.25rem] pointer-events-none ml-3 transition my-auto text-black/30 dark:text-white/30"></Icon>
-    <input placeholder="{i18n(I18nKey.search)}" aria-label="搜索文章" bind:value={keywordDesktop} on:input={(e) => onInput(e, true)} on:compositionend={(e) => onInput(e, true)} on:focus={() => search(keywordDesktop, true)}
+    <input placeholder="搜索文章" aria-label="搜索文章" bind:value={keywordDesktop} on:input={(e) => onInput(e, true)} on:compositionend={(e) => onInput(e, true)} on:focus={() => search(keywordDesktop, true)}
            class="transition-all pl-10 text-sm bg-transparent outline-0
          h-full w-40 active:w-60 focus:w-60 text-black/75 dark:text-white/75"
     >
+    <kbd>{navigator.platform.includes('Mac') ? '⌘ K' : 'Ctrl K'}</kbd>
 </div>
 
 <!-- toggle btn for phone/tablet view -->

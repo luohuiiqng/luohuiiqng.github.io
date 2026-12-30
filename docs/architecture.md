@@ -2,7 +2,7 @@
 
 [项目总览](../README.md) · [模板与配置](themes.md) · [页面与交互](design.md) · [写作与发布](publishing.md)
 
-本站采用 **Fuwari + Astro 静态构建**，GitHub Pages 只接收 `dist/`。简体中文界面沿用 Fuwari 的文章卡片、分页、侧栏和明暗模式，并使用响应式横幅。主页和文章由 Astro 生成 HTML，归档筛选和搜索由浏览器执行，无需常驻服务端或数据库。
+本站采用 **Fuwari + Astro 静态构建**，GitHub Pages 只接收 `dist/`。简体中文界面提供文章网格、列表、专栏、分页和明暗模式，并使用响应式横幅。主页和文章由 Astro 生成 HTML，归档筛选和搜索由浏览器执行，无需常驻服务端或数据库。
 
 ## 1. 内容如何生成网站
 
@@ -10,7 +10,8 @@
 | --- | --- | --- |
 | 读取 | [内容集合](../src/content/config.ts) | 从 `src/content/posts/` 读取 Markdown 文章，校验标题、日期等字段。关于页单独读取 `src/content/spec/about.md`。 |
 | 筛选与排序 | [文章工具](../src/utils/content-utils.ts) · [日期工具](../src/utils/date-utils.ts) | 生产构建只选取明确写了 `draft: false` 且 `published` 不晚于构建当天的文章，按北京时间判断。发布日期降序，同日按 slug 升序。 |
-| 生成页面 | [页面路由](../src/pages/) · [分页设置](../src/constants/constants.ts) | 主页每页 8 篇。文章详情、相邻文章、归档、分类和标签使用相同的可见范围。文章网址采用 `/posts/{slug}/`，分类和标签通过归档页的查询参数筛选。 |
+| 生成页面 | [页面路由](../src/pages/) · [分页设置](../src/constants/constants.ts) | 主页每页 8 篇。文章详情、相邻文章、专栏、归档、分类和标签使用相同的可见范围。文章网址采用 `/posts/{slug}/`，分类和标签通过归档页的查询参数筛选。 |
+| 专栏 | [分组和排序](../src/utils/series.ts) · [专栏页面](../src/pages/series/) | 构建时在分页前读取可见文章，按 `series` 汇总。简短中文名称和小写短名称可直接作为目录名，其他名称映射到稳定的短路径。 |
 | 订阅与索引 | [RSS](../src/pages/rss.xml.ts) · [Astro 配置](../astro.config.mjs) · [Pagefind 配置](../pagefind.yml) | Astro 生成摘要订阅和站点地图，再由 Pagefind 读取生成的 HTML，在 `dist/pagefind/` 写入搜索索引。 |
 
 `pnpm dev` 便于预览草稿。检查实际公开范围和中文搜索时，需先执行 `pnpm build`，再用 `pnpm preview` 预览。未来日期的文章要到日期后再次构建才会上线，工作流未设置定时任务。若没有公开文章，[索引脚本](../scripts/build-search.js)会跳过搜索，站点隐藏搜索入口并保留空首页。

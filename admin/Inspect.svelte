@@ -17,7 +17,7 @@
     X,
     Check,
   } from 'lucide-svelte'
-  import { call, formatSize, message } from './shared'
+  import { call, formatSize, message, seriesLabel } from './shared'
   import type { Target, Article, Review, Preview, Job } from './shared'
   interface Props {
     mode: 'preview' | 'publish'
@@ -32,7 +32,7 @@
   let review: Review | undefined = $state()
   let mobile = $state(false),
     dark = $state(false),
-    home = $state(false),
+    view = $state('page'),
     copied = $state(false),
     working = $state(false),
     sending = $state(false),
@@ -47,9 +47,9 @@
   const withdraw = $derived(target.action === 'withdraw')
   const settings = $derived(target.action === 'settings')
   const label = $derived(withdraw ? '撤下' : target.action === 'update' ? '发布更新' : '发布')
-  function frameUrl(p: Preview, dark: boolean, home: boolean) {
+  function frameUrl(p: Preview, dark: boolean, view: string) {
     const url = new URL(p.url)
-    if (!home) url.pathname = p.route
+    url.pathname = view === 'page' ? p.route : view === 'series' ? '/series/' : '/'
     url.searchParams.set('theme', dark ? 'dark' : 'light')
     return url.href
   }
@@ -114,7 +114,7 @@
     setTimeout(() => (copied = false), 2000)
   }
   let photos = $derived(review?.entries.filter((item) => item.image).length || 0)
-  let src = $derived(preview ? frameUrl(preview, dark, home) : '')
+  let src = $derived(preview ? frameUrl(preview, dark, view) : '')
 </script>
 <svelte:window onkeydown={e=>{if(e.key==='Escape'){if(zoom)zoom='';else if(!sending)onback()}}}/>
 <div class={["desk",{previewing:mode==='preview'}]}>
@@ -127,8 +127,11 @@
       <span class="stretch"></span>
       {#if preview.route!=='/'}
         <div class="switch">
-          <button class={[{chosen:!home}]} onclick={()=>home=false}>{settings?'关于页':'文章'}</button>
-          <button class={[{chosen:home}]} onclick={()=>home=true}>首页</button>
+          <button class={[{chosen:view==='page'}]} onclick={()=>view='page'}>{settings?'关于页':'文章'}</button>
+          {#if article?.series.trim()}
+            <button class={[{chosen:view==='series'}]} onclick={()=>view='series'}>专栏</button>
+          {/if}
+          <button class={[{chosen:view==='home'}]} onclick={()=>view='home'}>首页</button>
         </div>
       {/if}
       <div class="switch">
@@ -177,7 +180,11 @@
           <section class="panel pad">
             <div class="row"><h2>{r.title}</h2><span class="pill live">{settings?'网站设置':withdraw?'撤下文章':article?.path?'更新文章':'新文章'}</span></div>
             {#if article&&!withdraw}
-              <div class="row meta"><span>{article.category||'未分类'}　{article.tags.join('、')}</span><span>首次发布 {article.published}</span></div>
+              <div class="row meta">
+                <span>{article.category||'未分类'}　{article.tags.join('、')}</span>
+                {#if article.series.trim()}<span>专栏 · {seriesLabel(article)}</span>{/if}
+                <span>首次发布 {article.published}</span>
+              </div>
             {/if}
             <div class="row summary"><h3>将{withdraw?'修改':'公开'}的文件</h3>
               <span>{r.entries.length} 个文件 · {formatSize(r.entries.reduce((total,item)=>total+item.size,0))}</span>

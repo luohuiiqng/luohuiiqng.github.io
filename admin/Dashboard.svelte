@@ -8,6 +8,7 @@
     FolderOpen,
     History,
     Image as Picture,
+    LibraryBig,
     Ellipsis,
     LockKeyhole,
     Plus,
@@ -27,7 +28,7 @@
     Images,
     NotebookPen,
   } from 'lucide-svelte'
-  import { assetUrl, siteUrl, articleUrl, formatSize, formatTime } from './shared'
+  import { assetUrl, siteUrl, articleUrl, formatSize, formatTime, seriesIndex, seriesLabel } from './shared'
   import type { Article, Job, Overview } from './shared'
   interface Props {
     page: string
@@ -38,12 +39,14 @@
     tracking: boolean
     act: (kind: string, article?: Article) => void
     retry: (job: Job) => void
+    writeInSeries: (name: string) => void
   }
 
-  let { page = $bindable(), articles, overview, jobs, checking, tracking, act, retry }: Props = $props()
+  let { page = $bindable(), articles, overview, jobs, checking, tracking, act, retry, writeInSeries }: Props = $props()
   const nav = [
     ['文章管理', ScrollText],
     ['草稿箱', PenLine],
+    ['专栏管理', LibraryBig],
     ['图片库', Picture],
     ['分类与标签', Tags],
     ['发布记录', History],
@@ -62,6 +65,7 @@
   }
   const info: Record<string, string> = {
     草稿箱: '未发布的新稿保存在这台 Mac 上，可导出文章和配图。',
+    专栏管理: '把同一主题的文章排成一组。在文章设置中可以调整篇序、加入或移出专栏。',
     图片库: '按文章查看配图。写作时可以从图库选图，复制到当前草稿。',
     分类与标签: '点击分类或标签查看文章，在文章设置里修改归类。',
     发布记录: '跟踪每次提交、推送和 GitHub Pages 的部署结果。',
@@ -69,6 +73,8 @@
   let filter = $state('全部'),
     q = $state(''),
     category = $state(''),
+    series = $state(''),
+    newSeries = $state(''),
     tag = $state(''),
     sort = $state('最近编辑'),
     gallery = $state(''),
@@ -88,7 +94,7 @@
     if (name === '网站设置') return act('settings')
     page = name
     filter = '全部'
-    q = tag = category = gallery = ''
+    q = tag = category = series = newSeries = gallery = ''
     trash = false
     if (name === '发布记录') act('history')
     else act('refresh')
@@ -104,7 +110,14 @@
     return a.images.find((img) => img.path === a.image.replace(/^\.\//, ''))
   }
   const titleOf = (a: Article) => a.title.trim() || '未命名文章'
+  function statusOf(a: Article) {
+    if (a.trashed) return '已移除'
+    if (a.status === 'draft') return '本地草稿'
+    if (!verified) return '待核验'
+    return a.status === 'withdrawn' ? '已撤下' : '已上线'
+  }
   let all = $derived(articles.filter((a) => a.status !== 'source' && !a.trashed))
+  let groups = $derived(seriesIndex(all))
   let drafts = $derived(all.filter((a) => a.status === 'draft'))
   let sources = $derived(articles.filter((a) => a.status === 'source'))
   let archived = $derived(articles.filter((a) => a.trashed))
@@ -123,13 +136,15 @@
   let pool = $derived(
     page === '草稿箱' ? (trash ? archived : drafts) : tabs.find(([name]) => name === filter)?.[1] || all
   )
+  let seriesNames = $derived(trash ? counts(archived.map(a=>a.series.trim()).filter(Boolean)).map(([name])=>name) : [...groups.keys()])
   let rows = $derived(
     pool
       .filter(
         (a) =>
           (!category || (a.category || '未分类') === category) &&
+          (!series || a.series.trim() === series) &&
           (!tag || a.tags.includes(tag)) &&
-          [a.title, a.body, ...a.tags].join(' ').toLowerCase().includes(q.trim().toLowerCase())
+          [a.title, a.body, a.series, ...a.tags].join(' ').toLowerCase().includes(q.trim().toLowerCase())
       )
       .sort((a, b) =>
         sort === '发布时间'
@@ -155,7 +170,7 @@
     <button class="btn primary new" onclick={()=>act('new')}><Plus size={19}/>新建文章</button>
     <nav>
       {#each nav as [name,Icon],i}
-        {#if i===0||i===4}<div class={["section",{divided:i===4}]}>{i===0?'内容':'站点'}</div>{/if}
+        {#if i===0||name==='发布记录'}<div class={["section",{divided:name==='发布记录'}]}>{i===0?'内容':'站点'}</div>{/if}
         <button class={[{active:page===name}]} onclick={()=>go(name)}>
           <Icon size={18}/>{name}
           {#if i<2}<span>{i===0?all.length:drafts.length}</span>{/if}
@@ -184,7 +199,7 @@
             {checking?'核对线上状态中…':verified?formatTime(overview?.checkedAt)+'核对过线上状态':'重新核对线上状态'}
           </button>
         {:else if page==='草稿箱'}
-          <button class="btn" onclick={()=>{trash=!trash;q=category=tag=''}}>
+          <button class="btn" onclick={()=>{trash=!trash;q=category=tag=series=''}}>
             {#if trash}<NotebookPen size={17}/>查看草稿{:else}<Trash2 size={16}/>回收站 {archived.length}{/if}
           </button>
         {:else if page==='图片库'}
@@ -206,10 +221,16 @@
               {/each}</div>
             {:else}<strong>{trash?'本机回收站':'本地草稿'}　{pool.length}</strong>{/if}
             <div class="filters">
-              <label class="search"><Search size={17}/><input aria-label="搜索文章" placeholder="搜索标题、正文或标签" bind:value={q}/>
+              <label class="search"><Search size={17}/><input aria-label="搜索文章" placeholder="搜索文章、标签或专栏" bind:value={q}/>
                 {#if q}<button aria-label="清空搜索" onclick={()=>q=''}><X size={15}/></button>{/if}
               </label>
               <label class="pick"><select aria-label="筛选分类" bind:value={category}><option value="">全部分类</option>{#each categories as [c]}<option>{c}</option>{/each}</select><ChevronDown size={15}/></label>
+              {#if seriesNames.length || series}
+                <label class="pick"><select aria-label="筛选专栏" bind:value={series}>
+                  <option value="">全部专栏</option>
+                  {#each seriesNames as name}<option value={name}>{name}</option>{/each}
+                </select><ChevronDown size={15}/></label>
+              {/if}
             </div>
           </div>
           {#if tag}<button class="tag" onclick={()=>tag=''}>标签 · {tag}<X size={14}/></button>{/if}
@@ -223,12 +244,15 @@
             <div class="table-row entry">
               <button class="article" onclick={()=>action(a.trashed?'restore':'edit',a)}>
                 <span class="thumb">{#if img}<img src={assetUrl(a.id,img.path)} alt=""/>{:else}<FileText size={21} strokeWidth={1.6}/>{/if}</span>
-                <span class="text"><strong>{titleOf(a)}</strong><small>{a.tags.join(' · ')||a.description||'暂无标签'}</small></span>
+                <span class="text"><strong>{titleOf(a)}</strong><small>
+                  {#if a.series}<span class="series-label">{seriesLabel(a)}</span>{/if}
+                  {a.tags.join(' · ') || (a.series ? '' : a.description || '暂无标签')}
+                </small></span>
               </button>
               <span class="category">{a.category||'未分类'}</span>
               <div class="state">
                 <span class={["pill",{live:verified&&a.status==='published'}]}>
-                  {a.trashed?'已移除':a.status==='draft'?'本地草稿':!verified?'待核验':a.status==='withdrawn'?'已撤下':'已上线'}
+                  {statusOf(a)}
                 </span>
                 {#if a.conflict}<small>原文有变化</small>{:else if a.modified&&a.path}<small>有本地修改</small>{/if}
               </div>
@@ -253,7 +277,7 @@
               </div>
             </div>
           {:else}
-            <div class="empty"><FolderOpen size={30}/>{trash?'回收站里还没有文章':q||category||tag?'没有匹配的文章':'这里还没有文章'}
+            <div class="empty"><FolderOpen size={30}/>{q||category||tag||series?'没有匹配的文章':trash?'回收站里还没有文章':'这里还没有文章'}
               {#if !trash}<button class="link" onclick={()=>act('new')}>新建文章</button>{/if}
             </div>
           {/each}
@@ -267,6 +291,41 @@
           {/each}
         {/if}
         <div class="privacy"><LockKeyhole size={14}/>本地草稿和未发布的修改只保存在这台 Mac 上。</div>
+      {:else if page==='专栏管理'}
+        <form class="panel series-create" onsubmit={e=>{e.preventDefault();writeInSeries(newSeries)}}>
+          <label for="new-series">新建专栏</label>
+          <input id="new-series" aria-label="新专栏名称" placeholder="输入专栏名称，例如「学习笔记」" bind:value={newSeries}/>
+          <button class="btn primary" disabled={!newSeries.trim()}><Plus size={17}/>{groups.has(newSeries.trim())?'续写下一篇':'写第一篇'}</button>
+        </form>
+        {#each groups as [name,chapters],i (name)}
+          <section class="panel series-panel">
+            <div class="series-actions">
+              <button class="link" onclick={()=>{go('文章管理');series=name}}>筛选文章</button>
+              <button class="btn" onclick={()=>writeInSeries(name)}><PenLine size={16}/>续写下一篇</button>
+            </div>
+            <details open={i===0}>
+              <summary>
+                <ChevronRight size={18}/><strong>{name}</strong><span>{chapters.length} 篇</span>
+              </summary>
+              <ol>
+                {#each chapters as a (a.id)}
+                  <li>
+                    <button onclick={()=>act('edit',a)}>
+                      <span class="series-order">{a.seriesOrder ?? '自动'}</span>
+                      <span class="series-title">{titleOf(a)}</span>
+                      <small>{a.published||'未定日期'}</small>
+                      <span class={['pill',{live:verified&&a.status==='published'}]}>{statusOf(a)}</span>
+                      <SquarePen size={16}/>
+                    </button>
+                  </li>
+                {/each}
+              </ol>
+            </details>
+          </section>
+        {:else}
+          <section class="panel empty"><LibraryBig size={32}/>暂无专栏。可在上方写第一篇，或给已有文章设置专栏名称。</section>
+        {/each}
+        <div class="privacy"><LockKeyhole size={14}/>这里包含本地草稿。博客目录只展示已公开的文章。</div>
       {:else if page==='分类与标签'}
         <div class="halves">
           {#each [categories,tags] as items,i}

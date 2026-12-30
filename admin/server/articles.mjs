@@ -6,7 +6,8 @@ import { isAlias, parseDocument } from 'yaml'
 import { createImageStore, encodeImage, inside, matchesBlob, relocateImages } from './images.mjs'
 
 const posts = 'src/content/posts'
-const keys = ['title', 'published', 'updated', 'description', 'image', 'tags', 'category']
+const noSeries = { series: '', seriesOrder: null }
+const keys = ['title', 'published', 'updated', 'description', 'image', 'tags', 'category', 'series', 'seriesOrder']
 const editable = [...keys, 'body', 'slug']
 const stamp = () => new Date().toISOString()
 const today = () => new Intl.DateTimeFormat('sv-SE', { timeZone: 'Asia/Shanghai' }).format(new Date())
@@ -25,6 +26,18 @@ function validDate(value) {
   return Number.isFinite(+date) && date.toISOString().startsWith(value)
 }
 
+function validField(key, value) {
+  if (key === 'tags') return Array.isArray(value) && value.every((v) => typeof v === 'string')
+  // Keep temporary numeric input in autosaves. Preview and release require a positive integer.
+  if (key === 'seriesOrder') return value === null || Number.isFinite(value)
+  return typeof value === 'string'
+}
+
+function normalizeSeries(article) {
+  article.series = article.series.trim()
+  if (!article.series) article.seriesOrder = null
+}
+
 function split(raw) {
   const match = /^---[ \t]*(\r?\n)([\s\S]*?)^---[ \t]*(?:\r?\n|$)(?:\r?\n)?/m.exec(raw)
   if (!match || match.index !== 0) throw new Error('找不到以 --- 分隔的文章头部。')
@@ -35,13 +48,8 @@ function split(raw) {
   const fields = doc.toJS({ maxAliasCount: 20 })
   const data = {}
   for (const key of keys) {
-    const value = fields[key] ?? (key === 'tags' ? [] : '')
-    if (
-      key === 'tags'
-        ? !Array.isArray(value) || value.some((v) => typeof v !== 'string')
-        : typeof value !== 'string'
-    )
-      throw new Error(`请检查文章头部的 ${key} 字段。`)
+    const value = fields[key] ?? (key === 'tags' ? [] : key === 'seriesOrder' ? null : '')
+    if (!validField(key, value)) throw new Error(`请检查文章头部的 ${key} 字段。`)
     data[key] = value
   }
   data.body = raw.slice(match[0].length)
@@ -57,9 +65,11 @@ function fieldText(key, value) {
 function serialize(article, draft) {
   const fields = { ...article, draft }
   const managed = [...keys, 'draft']
+  const omit = (key) =>
+    (key === 'updated' && !fields.updated) || (Object.hasOwn(noSeries, key) && fields[key] === noSeries[key])
   if (!article.raw) {
     const header = managed
-      .filter((key) => key !== 'updated' || fields.updated)
+      .filter((key) => !omit(key))
       .map((key) => key + ': ' + fieldText(key, fields[key]))
       .join('\n')
     return `---\n${header}\n---\n\n${article.body}`
@@ -77,8 +87,9 @@ function serialize(article, draft) {
     if (!pair.value?.range || pair.value.anchor || isAlias(pair.value))
       throw new Error(`请先手动整理 YAML 字段 ${key}，无法安全更新。`)
     const [start, end] = pair.value.range
-    if (key === 'updated' && !article.updated) {
-      changes.push([pair.key.range[0], end, ''])
+    if (omit(key)) {
+      // Remove the newline only when there is no trailing comment to retain.
+      changes.push([pair.key.range[0], header.startsWith(eol, end) ? end + eol.length : end, ''])
       continue
     }
     const old = header.slice(start, end)
@@ -98,15 +109,12 @@ function serialize(article, draft) {
 function edited(current, input) {
   const next = { ...current }
   for (const key of editable) {
+    if (Object.hasOwn(noSeries, key) && input[key] === undefined) continue
     const value = input[key]
-    if (
-      key === 'tags'
-        ? !Array.isArray(value) || value.some((v) => typeof v !== 'string')
-        : typeof value !== 'string'
-    )
-      throw new Error(`请检查 ${key} 字段。`)
+    if (!validField(key, value)) throw new Error(`请检查 ${key} 字段。`)
     next[key] = value
   }
+  normalizeSeries(next)
   if (current.path && current.slug !== input.slug) throw new Error('已发布文章的网址不能修改。')
   if (current.path) {
     const base = split(current.raw).data
@@ -129,6 +137,7 @@ function draft() {
     image: '',
     tags: [],
     category: '',
+    ...noSeries,
     body: '',
     status: 'draft',
     editedAt: stamp(),
@@ -176,6 +185,16 @@ export function createArticleService({ root, stateDir }) {
     if (!/^[dp]-[a-f0-9-]{24,36}$/.test(id)) throw new Error('草稿编号无效。')
     return inside(stateDir, 'articles/' + id + '.json')
   }
+  function readRecord(file) {
+    const item = JSON.parse(readFileSync(file, 'utf8'))
+    // Older local revisions can already contain hand-authored series fields in their original YAML.
+    if (item.series === undefined || item.seriesOrder === undefined) {
+      const original = item.raw ? split(item.raw).data : noSeries
+      if (item.series === undefined) item.series = original.series
+      if (item.seriesOrder === undefined) item.seriesOrder = original.seriesOrder
+    }
+    return item
+  }
   function persist(item) {
     const target = recordPath(item.id)
     const tmp = inside(stateDir, 'articles/' + randomUUID() + '.tmp')
@@ -192,7 +211,7 @@ export function createArticleService({ root, stateDir }) {
     const originals = new Map()
     const byPath = new Map()
     for (const name of readdirSync(directory).filter((name) => name.endsWith('.json'))) {
-      const item = JSON.parse(readFileSync(recordPath(name.slice(0, -5)), 'utf8'))
+      const item = readRecord(recordPath(name.slice(0, -5)))
       items.set(item.id, item)
       if (item.path) byPath.set(item.path, item)
     }
@@ -379,6 +398,11 @@ export function createArticleService({ root, stateDir }) {
     if (action === 'update' && !item.path) throw new Error('请选择首次发布。')
     // Withdrawal uses the actual repository version, never fields from a private revision.
     const article = { ...(withdraw ? originals.get(item.path) : item) }
+    if (!withdraw) {
+      normalizeSeries(article)
+      if (article.seriesOrder !== null && (!Number.isSafeInteger(article.seriesOrder) || article.seriesOrder < 1))
+        throw new Error('请将专栏顺序设为正整数，或留空自动排序。')
+    }
     if (preview) {
       if (!item.path && !validSlug(article.slug)) article.slug = 'local-draft-' + hash(id).slice(0, 10)
       if (!article.title.trim()) article.title = '未命名文章'
@@ -429,7 +453,7 @@ export function createArticleService({ root, stateDir }) {
     if (!/^[a-f0-9]{40,64}$/.test(sha)) throw new Error('提交编号无效。')
     const file = recordPath(id)
     if (!exists(file)) return
-    const item = JSON.parse(readFileSync(file, 'utf8'))
+    const item = readRecord(file)
     if (item.commits?.includes(sha)) return
     const changed = git('diff-tree', '--root', '--no-commit-id', '--name-only', '-r', '-z', sha, '--', posts)
       .split('\0')

@@ -1,30 +1,34 @@
 ---
 import path from "node:path";
+import SeriesOutline from "@components/SeriesOutline.astro";
+import { groupSeries, seriesUrl } from "@utils/series";
 import License from "@components/misc/License.astro";
 import Markdown from "@components/misc/Markdown.astro";
-import I18nKey from "@i18n/i18nKey";
-import { i18n } from "@i18n/translation";
 import MainGridLayout from "@layouts/MainGridLayout.astro";
 import { getSortedPosts } from "@utils/content-utils";
-import { getDir, getPostUrlBySlug, url } from "@utils/url-utils";
-import { Icon } from "astro-icon/components";
+import { getDir, getPostUrlBySlug, getCategoryUrl, getTagUrl, url } from "@utils/url-utils";
 import { licenseConfig } from "src/config";
 import ImageWrapper from "../../components/misc/ImageWrapper.astro";
-import PostMetadata from "../../components/PostMeta.astro";
 import { profileConfig, siteConfig } from "../../config";
 import { formatDateToYYYYMMDD } from "../../utils/date-utils";
 
 export async function getStaticPaths() {
 	const blogEntries = await getSortedPosts();
+	const books = groupSeries(blogEntries);
 	return blogEntries.map((entry) => ({
 		params: { slug: entry.slug },
-		props: { entry },
+		props: { entry, book: books.get(entry.data.series) },
 	}));
 }
 
-const { entry } = Astro.props;
+const { entry, book } = Astro.props;
+const index = book?.chapters.findIndex(c => c.slug === entry.slug) ?? -1;
+const previous = book?.chapters[index-1];
+const following = book?.chapters[index+1];
 const { Content, headings, remarkPluginFrontmatter } = await entry.render();
 
+const {title, published, updated, tags, category, image, draft, nextSlug, prevSlug, nextTitle, prevTitle} = entry.data;
+const date = formatDateToYYYYMMDD(published);
 const jsonLd = {
 	"@context": "https://schema.org",
 	"@type": "BlogPosting",
@@ -45,90 +49,71 @@ const jsonLd = {
 ---
 <MainGridLayout banner={entry.data.image} title={entry.data.title} description={entry.data.description} lang={entry.data.lang} setOGTypeArticle={true} headings={headings}>
     <script is:inline slot="head" type="application/ld+json" set:html={JSON.stringify(jsonLd)}></script>
-    <div class="flex w-full rounded-[var(--radius-large)] overflow-hidden relative mb-4">
-        <div id="post-container" class:list={["card-base z-10 px-6 md:px-9 pt-6 pb-4 relative w-full ",
-            {}
-        ]}>
-            <!-- word count and reading time -->
-            <div class="flex flex-row text-50 gap-5 mb-3 transition onload-animation">
-                <div class="flex flex-row items-center">
-                    <div class="transition h-6 w-6 rounded-md bg-black/5 dark:bg-white/10 text-black/50 dark:text-white/50 flex items-center justify-center mr-2">
-                        <Icon name="material-symbols:notes-rounded"></Icon>
-                    </div>
-                    <div class="text-sm">{remarkPluginFrontmatter.words} {" " + i18n(I18nKey.wordsCount)}</div>
-                </div>
-                <div class="flex flex-row items-center">
-                    <div class="transition h-6 w-6 rounded-md bg-black/5 dark:bg-white/10 text-black/50 dark:text-white/50 flex items-center justify-center mr-2">
-                        <Icon name="material-symbols:schedule-outline-rounded"></Icon>
-                    </div>
-                    <div class="text-sm">
-                        {remarkPluginFrontmatter.minutes} {" " + i18n(remarkPluginFrontmatter.minutes === 1 ? I18nKey.minuteCount : I18nKey.minutesCount)}
-                    </div>
-                </div>
+
+    <article class="reading" id="post-container">
+        <header>
+            <a class="category" data-pagefind-body href={getCategoryUrl(category)}>{category || "未分类"}</a>
+            <h1 data-pagefind-body data-pagefind-weight="10" data-pagefind-meta="title">{draft && "[草稿] "}{title}</h1>
+            <div class="details">
+                <time datetime={date}>{date.replaceAll("-",".")}</time>
+                {updated && updated.getTime() !== published.getTime() && <span>更新于 {formatDateToYYYYMMDD(updated).replaceAll("-",".")}</span>}
+                <span>{remarkPluginFrontmatter.minutes} 分钟阅读</span>
+                <span>{remarkPluginFrontmatter.words} 字</span>
             </div>
-
-            <!-- title -->
-            <div class="relative onload-animation">
-                <h1
-                    data-pagefind-body data-pagefind-weight="10" data-pagefind-meta="title"
-                    class="transition w-full block font-bold mb-3
-                    text-3xl md:text-[2.25rem]/[2.75rem]
-                    text-black/90 dark:text-white/90
-                    md:before:w-1 before:h-5 before:rounded-md before:bg-[var(--primary)]
-                    before:absolute before:top-[0.75rem] before:left-[-1.125rem]
-                ">
-                    {entry.data.draft && <span class="text-[var(--primary)]">[草稿] </span>}{entry.data.title}
-                </h1>
-            </div>
-
-            <!-- Include tags and categories in the article search index. -->
-            <div data-pagefind-body class="onload-animation">
-                <PostMetadata
-                        class="mb-5"
-                        published={entry.data.published}
-                        updated={entry.data.updated}
-                        tags={entry.data.tags}
-                        category={entry.data.category}
-                ></PostMetadata>
-                {!entry.data.image && <div class="border-[var(--line-divider)] border-dashed border-b-[1px] mb-5"></div>}
-            </div>
-
-            <!-- always show cover as long as it has one -->
-
-            {entry.data.image &&
-                <ImageWrapper id="post-cover" src={entry.data.image} basePath={path.join("content/posts/", getDir(entry.id))} class="mb-8 rounded-xl banner-container onload-animation"/>
-            }
-
-
-            <Markdown indexPost class="mb-6 markdown-content onload-animation">
-                <Content />
-            </Markdown>
-
-            {licenseConfig.enable && <License title={entry.data.title} slug={entry.slug} pubDate={entry.data.published} class="mb-6 rounded-xl license-container onload-animation"></License>}
-
+        </header>
+        {book && <SeriesOutline book={book} index={index} />}
+        {image && <ImageWrapper id="post-cover" src={image} basePath={path.join("content/posts/",getDir(entry.id))} class="article-illustration" position="50% 38%" />}
+        <Markdown indexPost class="markdown-content">
+            <Content />
+        </Markdown>
+        <div class="end">
+            <span class="signature">
+                <a href={url("/about/")}>{profileConfig.avatar && <img src={profileConfig.avatar.startsWith("/") ? url(profileConfig.avatar) : profileConfig.avatar} alt="" width="30" height="30"/>}{profileConfig.name}</a>
+            </span>
+            <span data-pagefind-body class="links">
+                {tags.map(t=><a href={getTagUrl(t)}>#{t}</a>)}
+            </span>
         </div>
-    </div>
-
-    <div class="flex flex-col md:flex-row justify-between mb-4 gap-4 overflow-hidden w-full">
-        <a href={entry.data.nextSlug ? getPostUrlBySlug(entry.data.nextSlug) : "#"}
-           class:list={["w-full font-bold overflow-hidden active:scale-95", {"pointer-events-none": !entry.data.nextSlug}]}>
-            {entry.data.nextSlug && <div class="btn-card rounded-2xl w-full h-[3.75rem] max-w-full px-4 flex items-center !justify-start gap-4" >
-                <Icon name="material-symbols:chevron-left-rounded" class="text-[2rem] text-[var(--primary)]" />
-                <div class="overflow-hidden transition overflow-ellipsis whitespace-nowrap max-w-[calc(100%_-_3rem)] text-black/75 dark:text-white/75">
-                    {entry.data.nextTitle}
-                </div>
-            </div>}
-        </a>
-
-        <a href={entry.data.prevSlug ? getPostUrlBySlug(entry.data.prevSlug) : "#"}
-           class:list={["w-full font-bold overflow-hidden active:scale-95", {"pointer-events-none": !entry.data.prevSlug}]}>
-            {entry.data.prevSlug && <div class="btn-card rounded-2xl w-full h-[3.75rem] max-w-full px-4 flex items-center !justify-end gap-4">
-                <div class="overflow-hidden transition overflow-ellipsis whitespace-nowrap max-w-[calc(100%_-_3rem)] text-black/75 dark:text-white/75">
-                    {entry.data.prevTitle}
-                </div>
-                <Icon name="material-symbols:chevron-right-rounded" class="text-[2rem] text-[var(--primary)]" />
-            </div>}
-        </a>
-    </div>
-
+        {licenseConfig.enable && <License title={title} slug={entry.slug} pubDate={published} class="mb-6 rounded-xl license-container" />}
+        {book ? <nav aria-label="专栏翻篇">
+            {previous ? <a href={getPostUrlBySlug(previous.slug)}><span>← 上一篇</span>{previous.data.title}</a>
+                : <a href={seriesUrl(book.name)}><span>专栏目录</span>{book.name}</a>}
+            {following ? <a class="older" href={getPostUrlBySlug(following.slug)}><span>下一篇 →</span>{following.data.title}</a>
+                : previous && <a class="older" href={seriesUrl(book.name)}><span>返回专栏目录 →</span>{book.name}</a>}
+        </nav> : <nav aria-label="相邻文章">
+            {nextSlug && <a href={getPostUrlBySlug(nextSlug)}><span>← 新一篇</span>{nextTitle}</a>}
+            {prevSlug && <a class="older" href={getPostUrlBySlug(prevSlug)}><span>前一篇 →</span>{prevTitle}</a>}
+        </nav>}
+    </article>
 </MainGridLayout>
+<style>
+    .reading{max-width:740px;margin:clamp(21px,3vw,44px) auto 28px;}
+    header{text-align:center;margin-bottom:32px;}
+    .category{display:inline-flex;align-items:center;gap:11px;color:var(--accent);font-weight:600;font-size:14px;letter-spacing:.1em;}
+    .category::before,.category::after{content:"";height:1px;width:23px;background:currentColor;opacity:.42}
+    .details{font-size:14px;color:var(--muted);display:flex;flex-wrap:wrap;gap:8px 15px;align-items:center;justify-content:center;font-variant-numeric:tabular-nums}
+    .details span {display:inline-flex;align-items:center;gap:15px}
+    .details span::before{content:"";background:currentColor;width:3px;height:3px;border-radius:50%;opacity:.5}
+    h1{font:800 clamp(27px,3.4vw,40px)/1.5 var(--serif);letter-spacing:.04em;margin:11px auto 14px;text-wrap:balance;}
+    .reading :global(#post-cover){border-radius:17px;aspect-ratio:2.31;margin-bottom:35px;}
+    .reading :global(.markdown-content){color:color-mix(in srgb,var(--ink) 91%, var(--muted));letter-spacing:.012em;line-height:2.02;font-size:clamp(16px,1.3vw,18px);}
+    .reading :global(.markdown-content h2){font:800 1.5em/1.6 var(--serif);margin:1.7em 0 .7em;letter-spacing:.03em;color:var(--ink)}
+    .reading :global(.markdown-content p){margin-top:.95em;margin-bottom:.95em;}
+    .reading :global(.markdown-content img){border-radius:12px}
+    .end,nav,.signature a,.links{display:flex;align-items:center;gap:13px;}
+    .end{justify-content:space-between;flex-wrap:wrap;font-size:14px;color:var(--muted);margin:48px 0 25px}
+    .signature img{border-radius:50%}
+    .links{flex-wrap:wrap}
+    a:hover{color:var(--accent)}
+    nav{border-top:1px solid var(--rule);padding-top:24px;font-size:16px;font-weight:550;align-items:start}
+    nav a{overflow-wrap:anywhere;max-width:48%}
+    nav span{display:block;color:var(--muted);font-size:13px;margin-bottom:7px;font-weight:400}
+    .older{margin-left:auto;text-align:right}
+    @media(max-width:700px){
+        .reading{margin-top:25px}
+        .details{font-size:12px;gap:7px 10px}.details span{gap:10px}
+        .reading :global(#post-cover){aspect-ratio:1.78;border-radius:12px;margin-bottom:25px}
+        h1{margin:8px auto 10px}header{margin-bottom:25px}
+        nav{font-size:14px}
+    }
+</style>

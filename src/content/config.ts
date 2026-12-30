@@ -19,6 +19,8 @@ const postsCollection = defineCollection({
 		image: z.string().optional().default(""),
 		tags: z.array(z.string().trim().min(1)).default([]),
 		category: z.string().trim().nullable().default(""),
+		series: z.string().trim().nullish().transform((name) => name ?? ""),
+		seriesOrder: z.number().int().positive().safe().nullish(),
 		lang: z.string().optional().default(""),
 
 		/* For internal use */

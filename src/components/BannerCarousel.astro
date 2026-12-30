@@ -1,123 +1,113 @@
 ---
-import { siteConfig } from "@/config";
-import { MAIN_PANEL_OVERLAPS_BANNER_HEIGHT } from "@constants/constants";
+import { siteConfig, profileConfig } from "@/config";
 import { url } from "@utils/url-utils";
 import { Icon } from "astro-icon/components";
 
-const { banner } = siteConfig;
-const scenes = [banner, ...(banner.slides ?? [])];
-const overlap = MAIN_PANEL_OVERLAPS_BANNER_HEIGHT + "rem";
+const {banner} = siteConfig;
+const scenes = [banner,...(banner.slides ?? [])];
+const [lead,...tail] = (profileConfig.bio || "").split("。");
+const heading = lead && lead.length < 15 ? lead + "。" : siteConfig.title;
+const subtitle = heading === siteConfig.title ? profileConfig.bio : tail.join("。");
 ---
-
-<section id="banner" data-index="0" aria-label="首页插画" aria-roledescription="轮播图"
-    class="relative w-full overflow-hidden transition-all duration-700" style={`--overlap: ${overlap}`}>
+<section id="banner" data-index="0" aria-label="首页插画" aria-roledescription="轮播图">
     {scenes.map(({src, position, alt}, index) => (
         <div class="scene" aria-hidden={index !== 0}>
-            <img src={src.startsWith("/") ? url(src) : src} alt={alt || ""}
-                style={`object-position: ${position ?? "center"}`}
+            <img src={src.startsWith("/") ? url(src) : src} alt="" class="wash" aria-hidden="true" fetchpriority="low"/>
+            <img src={src.startsWith("/") ? url(src) : src} alt={alt || ""} class="portrait"
+                style={{objectPosition: position ?? "center"}}
                 fetchpriority={index === 0 ? "high" : "low"} decoding="async" draggable="false" />
         </div>
     ))}
+    <div class="intro">
+        <svg class="flight" aria-hidden="true" viewBox="0 0 144 47" fill="none">
+            <path d="M2 29c25 11 50-14 36-20C23 3 24 46 61 35q13-4 32-18" stroke="currentColor" stroke-dasharray="3 5" stroke-width="1.7" stroke-linecap="round"/>
+            <g transform="translate(91 0) rotate(5 22 17)">
+                <path d="M2 14 44 2 27 37l-8-13-6 4-.4-8z" fill="white" fill-opacity=".96"/>
+                <path d="M13 20 44 2 18 23l-5 5z" fill="#96bab3"/><path d="m18 23 2 3-7 2z" fill="#548986"/>
+            </g>
+        </svg>
+        <p class="heading">{heading}</p>
+        <p class="lede">{subtitle}</p>
+    </div>
     {scenes.length > 1 && (
         <div class="controls" hidden>
-            <button type="button" class="arrow" data-prev aria-label="上一张插画">
-                <Icon name="material-symbols:chevron-left-rounded" />
-            </button>
             <div class="pager">
-                {scenes.map(({alt}, index) => (
+                <span class="count" aria-hidden="true">01</span>
+                <div class="bars">
+                {scenes.map(({alt},index) =>
                     <button type="button" data-dot aria-current={index === 0 ? "true" : "false"}
-                        aria-label={`第 ${index + 1} 张${alt ? " · " + alt : ""}`}><span></span></button>
-                ))}
+                        aria-label={"第 "+(index+1)+" 张 · "+(alt || "插画")}><span></span></button>
+                )}
+                </div>
+                <span aria-hidden="true">{String(scenes.length).padStart(2,"0")}</span>
                 <button type="button" data-pause aria-label="暂停轮播">
                     <Icon name="material-symbols:pause-rounded" class="pause" />
                     <Icon name="material-symbols:play-arrow-rounded" class="play" />
                 </button>
             </div>
-            <button type="button" class="arrow" data-next aria-label="下一张插画">
-                <Icon name="material-symbols:chevron-right-rounded" />
-            </button>
+            <div class="arrows">
+                <button type="button" data-prev aria-label="上一张插画"><Icon name="material-symbols:chevron-left-rounded"/></button>
+                <button type="button" data-next aria-label="下一张插画"><Icon name="material-symbols:chevron-right-rounded"/></button>
+            </div>
         </div>
     )}
+    {banner.credit.enable && <a id="banner-credit" href={banner.credit.url}>{banner.credit.text}</a>}
 </section>
-
 <style>
-    #banner {
-        isolation: isolate;
-        touch-action: pan-y pinch-zoom;
-        background: var(--page-bg);
+    #banner { --gutter:5.4%; width:100%;position:relative;isolation:isolate;overflow:hidden;background:#224e4d;border-radius:24px; color:white;touch-action:pan-y pinch-zoom;
+        height:clamp(312px,28.5vw,370px); }
+    .scene,.scene img,.scene::after {position:absolute;inset:0;width:100%;height:100%;pointer-events:none;user-select:none;}
+    .scene {--shift:16%;--shade:8 45 45;opacity:0;transition:opacity .95s ease; }
+    .scene:nth-child(2){--shift:15%;--shade:60 35 51}
+    .scene:nth-child(3){--shift:28%;--shade:6 21 56}
+    .scene[aria-hidden="false"] {opacity:1;}
+    .scene img {object-fit:cover}
+    .scene .wash {width:100%;object-position:right center;filter:blur(2.5px);transform:scale(1.09) translateX(-54%)}
+    @media(min-width:721px) {
+        .scene:first-child .wash{object-position:left center;transform:scale(1.1);filter:blur(3px)}
+        .scene:nth-child(2)::after{background:linear-gradient(90deg,rgb(var(--shade) / .8),rgb(var(--shade) / .64) 31%,transparent 64%),linear-gradient(0deg,#28142730,transparent 26%);}
     }
-    .scene, .scene img, #banner::after {
-        position: absolute;
-        inset: 0;
-        width: 100%;
-        height: 100%;
-        object-fit: cover;
-        user-select: none;
-        pointer-events: none;
+    .scene .portrait {left:var(--shift);mask-image:linear-gradient(90deg,transparent 0%,#000 22%);}
+    .scene::after {content:"";background:linear-gradient(90deg,rgb(var(--shade) / .78) 0%,rgb(var(--shade) / .65) 28%,rgb(var(--shade) / .25) 49%,transparent 64%),linear-gradient(0deg,#05162039,transparent 30%);}
+    .intro {position:absolute;top:43%;left:var(--gutter);transform:translateY(-50%);text-shadow:0 2px 10px #10292730}
+    .flight {width:120px;margin:0 0 17px 1px;opacity:.95}
+    .heading {font-family:var(--serif);font-weight:800;font-size:clamp(34px,3.5vw,48px);line-height:1.32;letter-spacing:.065em}
+    .lede {font-size:clamp(14px,1.2vw,16px);letter-spacing:.063em;margin-top:15px;color:#fffffff5}
+    .controls{position:absolute;bottom:7.8%;left:var(--gutter);right:3%;display:flex;justify-content:space-between;align-items:center;pointer-events:none;}
+    .controls[hidden]{display:none}
+    .arrows,.pager,.bars,button{display:flex;align-items:center;justify-content:center;pointer-events:auto}
+    .arrows{gap:11px}
+    .arrows button{width:39px;height:39px;border:1px solid #ffffff85;background:#17363825;backdrop-filter:blur(8px);border-radius:50%;font-size:26px;}
+    .arrows button:hover,[data-pause]:hover{background:#ffffff40;}
+    .pager{font:500 13px/1 "Roboto",sans-serif;letter-spacing:.06em;gap:12px;}
+    .bars+span{opacity:.75}
+    button:focus-visible{outline:2px solid white;outline-offset:3px;}
+    [data-dot]{height:32px;width:32px;padding:0 1px}
+    [data-dot] span{height:2.5px;background:white;opacity:.37;width:100%;border-radius:6px;}
+    [data-dot][aria-current="true"] span,[data-dot]:hover span{opacity:1}
+    [data-pause]{font-size:19px;width:30px;height:30px;border-radius:50%;}
+    [data-pause] :global(.play), [data-paused] :global(.pause) { display:none }
+    [data-paused] :global(.play){ display:block }
+    #banner-credit{position:absolute;right:4%;top:6%;font-size:12px}
+    @media(max-width:970px){
+        .intro{top:42%}.heading{font-size:clamp(26px,3.7vw,35px)}.lede{font-size:14px;letter-spacing:.02em}
+        #banner{height:clamp(270px,34vw,315px);border-radius:19px}
+        .flight{width:95px;margin-bottom:11px}
     }
-    .scene { opacity: 0; transition: opacity .85s ease; }
-    .scene[aria-hidden="false"] { opacity: 1; }
-    #banner::after {
-        content: "";
-        background: linear-gradient(transparent 65%, rgb(12 24 46 / 13%));
-    }
-    :global(.dark) #banner::after { background: rgb(5 13 40 / 17%); }
-    .controls { position: absolute; inset: 4.5rem 0 var(--overlap); z-index: 1; pointer-events: none; }
-    .controls[hidden] { display: none; }
-    .arrow, .pager {
-        position: absolute;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        color: white;
-        background: rgb(19 35 59 / 30%);
-        border: 1px solid rgb(255 255 255 / 40%);
-        box-shadow: 0 2px 14px rgb(12 24 46 / 12%);
-        backdrop-filter: blur(12px);
-        border-radius: 99px;
-        pointer-events: auto;
-    }
-    button {
-        display: grid;
-        place-items: center;
-        cursor: pointer;
-        border-radius: 99px;
-        touch-action: manipulation;
-        transition: background-color .25s;
-    }
-    button:focus-visible { outline: 2px solid white; outline-offset: 3px; }
-    .arrow { top: 50%; transform: translateY(-50%); width: 2.8rem; height: 2.8rem; font-size: 1.9rem; }
-    [data-prev] { left: clamp(1rem, 2.5vw, 3.5rem); }
-    [data-next] { right: clamp(1rem, 2.5vw, 3.5rem); }
-    .pager { bottom: 1rem; left: 50%; transform: translateX(-50%); padding: 0 .4rem 0 .7rem; }
-    [data-dot] { height: 2.1rem; min-width: 1.5rem; padding: 0 .45rem; }
-    [data-dot] span {
-        display: block;
-        border-radius: 1rem;
-        background: white;
-        opacity: .64;
-        height: .42rem;
-        width: .42rem;
-        transition: width .36s, opacity .36s;
-    }
-    [data-dot][aria-current="true"] span { width: 1.65rem; opacity: 1; }
-    [data-pause] { height: 1.8rem; width: 1.8rem; margin-left: .35rem; font-size: 1.15rem; }
-    [data-pause] :global(.play), [data-paused] :global(.pause) { display: none; }
-    [data-paused] :global(.play) { display: block; }
-    @media (hover:hover) {
-        .arrow:hover { background: rgb(19 35 59 / 55%); }
-        [data-pause]:hover { background: rgb(255 255 255 / 20%); }
-        [data-dot]:hover span { opacity: 1; }
-    }
-    @media (max-width: 767px) {
-        .arrow { width: 2.5rem; height: 2.5rem; font-size: 1.6rem; }
-        .pager { bottom: .72rem; }
-    }
-    @media (prefers-reduced-motion: reduce) {
-        #banner, .scene, [data-dot] span { transition: none; }
+    @media(max-width:720px) {
+        #banner{height:clamp(300px,77vw,380px);border-radius:18px;--gutter:6%}
+        .scene .portrait{left:0;mask-image:linear-gradient(#000 85%,transparent);object-fit:cover;height:87%;}
+        .scene .wash{width:100%;transform:scale(1.2)}
+        .scene::after{background:linear-gradient(0deg,rgb(var(--shade) / .98),rgb(var(--shade) / .8) 21%,rgb(var(--shade) / .43) 35%,transparent 53%)}
+        .intro{top:auto;bottom:65px;transform:none}
+        .flight{display:none}
+        .heading{font-size:clamp(23px,6.8vw,31px);letter-spacing:.04em;}
+        .lede{font-size:clamp(11.5px,3.2vw,14px);margin-top:6px;letter-spacing:0}
+        .controls{bottom:13px;right:4.7%}
+        .arrows{gap:8px}.arrows button{width:35px;height:35px;font-size:23px}
+        .pager{gap:8px;font-size:12px}[data-dot]{width:24px}
     }
 </style>
-
 <script>
     // Swup runs this script on every visit but keeps the same banner in the DOM.
     function carousel(root: HTMLElement) {
@@ -148,6 +138,7 @@ const overlap = MAIN_PANEL_OVERLAPS_BANNER_HEIGHT + "rem";
         function show(next: number) {
             index = (next + scenes.length) % scenes.length;
             root.dataset.index = String(index);
+            root.querySelector<HTMLElement>(".count")!.textContent = String(index+1).padStart(2, "0");
             scenes.forEach((scene, i) => {
                 scene.setAttribute("aria-hidden", String(i !== index));
                 dots[i].setAttribute("aria-current", String(i === index));

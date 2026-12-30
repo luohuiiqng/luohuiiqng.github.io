@@ -1,110 +1,79 @@
 ---
-import type { CollectionEntry } from "astro:content";
+import { seriesUrl, storyImage } from "@utils/series";
 import path from "node:path";
-import { Icon } from "astro-icon/components";
-import I18nKey from "../i18n/i18nKey";
-import { i18n } from "../i18n/translation";
-import { getDir } from "../utils/url-utils";
+import type { CollectionEntry } from "astro:content";
+import { getCategoryUrl,getDir,getPostUrlBySlug } from "@utils/url-utils";
+import { formatDateToYYYYMMDD } from "@utils/date-utils";
 import ImageWrapper from "./misc/ImageWrapper.astro";
-import PostMetadata from "./PostMeta.astro";
+import { Icon } from "astro-icon/components";
 
-interface Props {
-	class?: string;
-	entry: CollectionEntry<"posts">;
-	title: string;
-	url: string;
-	published: Date;
-	updated?: Date;
-	tags: string[];
-	category: string | null;
-	image: string;
-	description: string;
-	draft: boolean;
-	style: string;
-}
-const {
-	entry,
-	title,
-	url,
-	published,
-	updated,
-	tags,
-	category,
-	image,
-	description,
-	style,
-} = Astro.props;
-const className = Astro.props.class;
-
-const hasCover = image !== undefined && image !== null && image !== "";
-
-const coverWidth = "28%";
-
-const { remarkPluginFrontmatter } = await entry.render();
+interface Props {entry:CollectionEntry<"posts">}
+const {entry}=Astro.props;
+const {title,description,published,category,draft,image}=entry.data;
+const date=formatDateToYYYYMMDD(published);
+const href=getPostUrlBySlug(entry.slug);
+const {remarkPluginFrontmatter:meta}=await entry.render();
+const cover=storyImage(image);
 ---
-<div class:list={["card-base flex flex-col-reverse md:flex-col w-full rounded-[var(--radius-large)] overflow-hidden relative", className]} style={style}>
-    <div class:list={["pl-6 md:pl-9 pr-6 md:pr-2 pt-6 md:pt-7 pb-6 relative", {"w-full md:w-[calc(100%_-_52px_-_12px)]": !hasCover, "w-full md:w-[calc(100%_-_var(--coverWidth)_-_12px)]": hasCover}]}>
-        <a href={url}
-           class="transition group w-full block font-bold mb-3 text-3xl text-90
-        hover:text-[var(--primary)] dark:hover:text-[var(--primary)]
-        active:text-[var(--title-active)] dark:active:text-[var(--title-active)]
-        before:w-1 before:h-5 before:rounded-md before:bg-[var(--primary)]
-        before:absolute before:top-[35px] before:left-[18px] before:hidden md:before:block
-        ">
-            {entry.data.draft && <span class="text-[var(--primary)]">[草稿] </span>}{title}
-            <Icon class="inline text-[2rem] text-[var(--primary)] md:hidden translate-y-0.5 absolute" name="material-symbols:chevron-right-rounded" ></Icon>
-            <Icon class="text-[var(--primary)] text-[2rem] transition hidden md:inline absolute translate-y-0.5 opacity-0 group-hover:opacity-100 -translate-x-1 group-hover:translate-x-0" name="material-symbols:chevron-right-rounded"></Icon>
-        </a>
-
-        <!-- metadata -->
-        <PostMetadata published={published} updated={updated} tags={tags} category={category} hideTagsForMobile={true} hideUpdateDate={true} class="mb-4"></PostMetadata>
-
-        <!-- description -->
-        <div class:list={["transition text-75 mb-3.5 pr-4", {"line-clamp-2 md:line-clamp-1": !description}]}>
-            { description || remarkPluginFrontmatter.excerpt }
-        </div>
-
-        <!-- word count and read time  -->
-        <div class="text-sm text-50 flex gap-4 transition">
-            <div>
-                {remarkPluginFrontmatter.words} {" " + i18n(remarkPluginFrontmatter.words === 1 ? I18nKey.wordCount : I18nKey.wordsCount)}
-            </div>
-            <div>|</div>
-            <div>
-                {remarkPluginFrontmatter.minutes} {" " + i18n(remarkPluginFrontmatter.minutes === 1 ? I18nKey.minuteCount : I18nKey.minutesCount)}
-            </div>
-        </div>
-
-    </div>
-
-    {hasCover && <a href={url} aria-label={title}
-                    class:list={["group",
-                        "aspect-video md:aspect-auto mx-4 mt-4 -mb-2 md:mb-0 md:mx-0 md:mt-0",
-                        "md:w-[var(--coverWidth)] relative md:absolute md:top-3 md:bottom-3 md:right-3 rounded-xl overflow-hidden active:scale-95"
-                    ]} >
-        <div class="absolute pointer-events-none z-10 w-full h-full group-hover:bg-black/30 group-active:bg-black/50 transition"></div>
-        <div class="absolute pointer-events-none z-20 w-full h-full flex items-center justify-center ">
-            <Icon name="material-symbols:chevron-right-rounded"
-                  class="transition opacity-0 group-hover:opacity-100 scale-50 group-hover:scale-100 text-white text-5xl">
-            </Icon>
-        </div>
-        <ImageWrapper src={image} basePath={path.join("content/posts/", getDir(entry.id))} alt="" position="50% 20%" thumbnail
-                  class="w-full h-full">
-        </ImageWrapper>
+<article data-story={category || "未分类"}>
+    <a href={href} aria-label={title} tabindex="-1" class="art">
+        {cover ? <ImageWrapper src={cover} basePath={path.join("content/posts/",getDir(entry.id))} alt="" class="w-full h-full" thumbnail /> :
+        <Icon name="material-symbols:auto-stories-outline-rounded" />}
+    </a>
+    {entry.data.series && <a class="series-label" href={seriesUrl(entry.data.series)}>
+        <Icon name="material-symbols:auto-stories-outline-rounded"/>
+        <span>{entry.data.series}</span>
     </a>}
+    <div class="detail">
+        <div class="meta">
+            <a href={getCategoryUrl(category)}><i></i>{category || "未分类"}</a>
+            <time datetime={date}>{date.replaceAll("-",".")}</time>
+            <span>{meta.minutes} 分钟阅读</span>
+        </div>
+        <h3><a href={href}>{draft && "[草稿] "}{title}</a></h3>
+        <p>{description}</p>
+    </div>
+</article>
 
-    {!hasCover &&
-        <a href={url} aria-label={title} class="!hidden md:!flex btn-regular w-[3.25rem]
-         absolute right-3 top-3 bottom-3 rounded-xl bg-[var(--enter-btn-bg)]
-         hover:bg-[var(--enter-btn-bg-hover)] active:bg-[var(--enter-btn-bg-active)] active:scale-95
-        ">
-            <Icon name="material-symbols:chevron-right-rounded"
-                  class="transition text-[var(--primary)] text-4xl mx-auto">
-            </Icon>
-        </a>
+<style>
+    article{min-width:0;position:relative;--spot:var(--accent)}
+    article[data-story="技术笔记"]{--spot:#738acb}
+    article[data-story="生活随笔"]{--spot:#da8759}
+    article[hidden]{display:none!important}
+    .art{display:grid;place-items:center;overflow:hidden;aspect-ratio:1.83;border-radius:16px;background:var(--tint);color:var(--accent);font-size:46px;}
+    .art :global(img){transition:transform .55s cubic-bezier(.23,.68,.29,1)}
+    .series-label{position:absolute;top:12px;left:12px;display:flex;align-items:center;gap:6px;padding:5px 11px;background:#0b2829b8;backdrop-filter:blur(8px);color:white;font-size:13px;border-radius:9px;max-width:calc(100% - 24px)}
+    .series-label:hover{background:#0b2829e0}
+    .series-label span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+    .series-label svg{flex:none;font-size:16px}
+    :global([data-mode="list"]) .series-label{display:none}
+    .detail{padding:19px 2px 0}
+    .meta,.meta a,.meta span{display:flex;align-items:center;}
+    .meta{gap:13px;flex-wrap:wrap;font-size:13px;color:var(--muted);letter-spacing:.02em;font-variant-numeric:tabular-nums;}
+    .meta a{color:color-mix(in srgb,var(--spot) 78%, var(--ink));font-weight:550;gap:7px}
+    :global(.dark) .meta a{color:color-mix(in srgb,var(--spot) 54%, var(--ink))}
+    .meta i{height:7px;width:7px;border-radius:50%;background:var(--spot)}
+    time{border-left:1px solid var(--rule);padding-left:13px;line-height:1}
+    .meta span::before{content:"";width:3px;height:3px;border-radius:50%;background:currentColor;opacity:.65;margin-right:13px}
+    h3{font-weight:650;font-size:clamp(19px,1.6vw,22px);letter-spacing:.01em;line-height:1.48;margin-top:9px;text-wrap:balance;}
+    p{font-size:15px;color:var(--muted);line-height:1.8;margin-top:9px;text-wrap:pretty;}
+    article:hover h3,.meta a:hover,article:focus-within h3{color:var(--accent)}
+    article:hover .art :global(img){transform:scale(1.045)}
+    :global([data-mode="list"]) article{display:flex;align-items:center;gap:32px;padding:25px 0;border-top:1px solid var(--rule)}
+    :global([data-mode="list"]) .art{width:24%;min-width:180px;flex-shrink:0}
+    :global([data-mode="list"]) .detail{padding:0}
+    @media(max-width:1050px){
+        .meta{gap:9px;font-size:12px}
+        .meta span::before{margin-right:9px}
+        time{padding-left:9px}
     }
-</div>
-<div class="transition border-t-[1px] border-dashed mx-6 border-black/10 dark:border-white/[0.15] last:border-t-0 md:hidden"></div>
-
-<style define:vars={{coverWidth}}>
+    @media(max-width:760px){
+        .art{border-radius:13px}.detail{padding-top:14px}.meta{font-size:13px}
+        h3{font-size:20px;margin-top:6px}p{margin-top:5px;font-size:14px}
+        :global([data-mode="list"]) article{gap:15px;padding-block:20px}
+        :global([data-mode="list"]) .art{width:30%;min-width:90px;aspect-ratio:1.28;border-radius:10px}
+        :global([data-mode="list"]) p,:global([data-mode="list"]) .meta span{display:none}
+        :global([data-mode="list"]) h3{font-size:16px}
+        :global([data-mode="list"]) .meta{font-size:11.5px;gap:7px}
+    }
 </style>
