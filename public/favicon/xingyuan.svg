@@ -1,24 +1,12 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64">
-  <defs>
-    <clipPath id="disc"><circle cx="32" cy="32" r="32"/></clipPath>
-    <linearGradient id="sky" x2="0" y2="1">
-      <stop stop-color="#c7e4df"/>
-      <stop offset=".55" stop-color="#fff4d9"/>
-    </linearGradient>
-    <linearGradient id="near" x2=".4" y2="1">
-      <stop stop-color="#248679"/>
-      <stop offset="1" stop-color="#0b4542"/>
-    </linearGradient>
-  </defs>
-  <g clip-path="url(#disc)">
-    <path fill="url(#sky)" d="M0 0h64v64H0z"/>
-    <circle fill="#ef7246" cx="40" cy="19" r="8"/>
-    <path fill="#18534e" d="M9 17q5-1 7 1 1-4 7-5-5 3-6 8-4-3-8-4m13-7q3-1 4 0 1-2 5-3-3 2-4 5z"/>
-    <path fill="#8ebeb0" d="M1 33 13 24l6 5 9-10q2-2 4 1l10 11 14-13 9 7v22H0Z"/>
-    <path fill="#4e9c8a" d="M0 20q6 2 12 8l4-1q7 3 14 10 6-1 10-5l6-2 10-10 8 6v27H0Z"/>
-    <path fill="url(#near)" d="M0 30q8 0 16 7l6 1q9 7 19 6L20 65H0Z"/>
-    <path fill="#145e54" d="M64 26q-8 1-13 7-4 4-11 5l-12 6-1 20h37Z"/>
-    <path fill="#0c4945" d="M64 39Q40 44 29 64h35Z"/>
-    <path fill="#fff7de" d="M38 34c-18 5-14 8-4 11 11 4-13 6-24 17l18 4c2-11 25-14 16-20-5-4-26-4-6-12Z"/>
-  </g>
+  <style>
+    .ink { fill: #115952; }
+    .jade { fill: #3d9684; }
+    @media (prefers-color-scheme: dark) {
+      .ink { fill: #d4eee4; }
+      .jade { fill: #6ebaa9; }
+    }
+  </style>
+  <path class="jade" d="M27 28C31 16 42 7 56 3 48 10 44 17 43 23Q37 24 32 29Z"/>
+  <path class="ink" d="M0 11C16 12 29 19 35 30 42 25 49 23 54 27L64 29 54 31C47 38 41 41 32 42 24 46 17 54 9 61Q14 48 23 42C15 43 7 47 0 51 7 42 14 38 24 34 21 23 11 15 0 11Z"/>
 </svg>
